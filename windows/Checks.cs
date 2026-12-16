@@ -38,6 +38,8 @@ namespace BroadbandManager {
      Console.WriteLine("PASS DPAPI current user and atomic refresh");
     }finally{State.Remove();}
     Require(!File.Exists(State.FileName),"state cleanup");
+    try{var net=Ledger.Preferred();Console.WriteLine("Windows network profile API available, profile present="+(net!=null));}
+    catch(Exception e){Console.WriteLine("Windows Server profile API status "+e.GetType().Name);}
     HandshakeCheck.Run();
     using(var ui=new PairWindow()){
      Require(ui.Controls.Count>=9,"pair form");

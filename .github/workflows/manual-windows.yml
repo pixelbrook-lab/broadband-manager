@@ -19,7 +19,7 @@ jobs:
       contents: write
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Read the selected private draft asset
@@ -41,4 +41,3 @@ jobs:
           CLIENT: ${{ inputs.client }}
         run: |
           ./test/WindowsAcceptance.ps1 -Setup (Join-Path $env:RUNNER_TEMP 'BroadbandManager-Setup.exe') -InstallerSha $env:SHA -ClientSha $env:CLIENT
-

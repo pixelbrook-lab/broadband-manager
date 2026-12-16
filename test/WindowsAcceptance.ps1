@@ -65,6 +65,7 @@ try{
  $r=Start-Process -FilePath $bin -ArgumentList '--background' -Wait -PassThru -WindowStyle Hidden
  if($r.ExitCode -ne 1 -or (Test-Path -LiteralPath $state)){throw ('unpaired test '+$r.ExitCode)}
  'PASS unpaired startup exited without creating a profile'
+ Copy-Item -LiteralPath (Join-Path $dir 'BroadbandSync.exe.config') -Destination ($check+'.config')
  & $check --disposable-guest
  if($LASTEXITCODE -ne 0){$issues+='fixture failed'}
  if($issues.Count -gt 0){throw ($issues -join ', ')}
