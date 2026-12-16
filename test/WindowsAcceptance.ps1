@@ -41,6 +41,7 @@ if((Get-SyncState).Values -contains $true){throw 'runner not empty'}
 Invoke-ArtifactScan $Setup
 $log=Join-Path $env:RUNNER_TEMP 'setup.log'
 $opts=@('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/LOG="'+$log+'"'))
+$issues=@()
 try{
  foreach($attempt in 1,2){
   $r=Start-Process -FilePath $Setup -Wait -PassThru -ArgumentList $opts -WindowStyle Hidden
@@ -48,18 +49,26 @@ try{
   $s=Get-SyncState
   if(!$s.binary -or !$s.uninstallEntry -or !$s.autorun -or $s.profile){throw ('install state incorrect '+($s|ConvertTo-Json -Compress))}
   if((Get-FileHash -LiteralPath $bin).Hash -ne $ClientSha){throw 'client mismatch'}
-  $lnk=(New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-  if($lnk.TargetPath -ne $bin -or $lnk.Arguments -ne '--background'){throw 'startup target'}
+  # The legacy WScript.Shell automation interface can fail when a link path is outside the guest ANSI code page.
+  # Inspect its unchanged binary contents using an ASCII filename in the temporary runner folder.
+  $readLink=Join-Path $env:RUNNER_TEMP 'Verify-Startup.lnk'
+  Copy-Item -LiteralPath $shortcut -Destination $readLink -Force
+  $lnk=(New-Object -ComObject WScript.Shell).CreateShortcut($readLink)
+  $path=[Environment]::ExpandEnvironmentVariables($lnk.TargetPath)
+  Write-Output ('STARTUP target='+$path+' arguments='+$lnk.Arguments+' expected='+$bin)
+  if($path -ne $bin -or $lnk.Arguments -ne '--background'){$issues+='startup target'}
   $app=Get-ItemProperty -LiteralPath $key
-  if(!$app.ModifyPath -or $app.ModifyPath -notlike '*--pair*'){throw 'missing manual pairing entry'}
-  "PASS install round $attempt, user-scope, startup and Modify entry, client SHA-256 $ClientSha"
+  if(!$app.ModifyPath -or $app.ModifyPath -notlike '*--pair*'){$issues+='missing manual pairing entry'}
+  "PASS install round $attempt, user scope and client SHA-256 $ClientSha"
  }
  Invoke-ArtifactScan $bin
  $r=Start-Process -FilePath $bin -ArgumentList '--background' -Wait -PassThru -WindowStyle Hidden
  if($r.ExitCode -ne 1 -or (Test-Path -LiteralPath $state)){throw ('unpaired test '+$r.ExitCode)}
  'PASS unpaired startup exited without creating a profile'
  & $check --disposable-guest
- if($LASTEXITCODE -ne 0){throw 'fixture failed'}
+ if($LASTEXITCODE -ne 0){$issues+='fixture failed'}
+ if($issues.Count -gt 0){throw ($issues -join ', ')}
+ 'PASS exact startup target and args, modify entry, synthetic tests'
 }finally{
  $uninstaller=Join-Path $dir 'unins000.exe'
  if(Test-Path -LiteralPath $uninstaller){
