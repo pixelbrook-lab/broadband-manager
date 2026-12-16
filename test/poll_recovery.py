@@ -14,6 +14,9 @@ def handle(method,params):
   return {'ok':True,'data':status}
  if method=='history':
   t=json.loads(params[-1])['tab']
+  if t=='window':
+   a=json.loads(params[-1])
+   return {'ok':True,'data':dict(rows=[],begin=a['begin'],end=a['end'],minutes=0,seconds=0,tx=0,rx=0,coarse=0)}
   if t=='trend':
    return {'ok':True,'data':dict(span=86400,points=[],begin=0,step=10,now=status['now'])}
   return {'ok':True,'data':[]}

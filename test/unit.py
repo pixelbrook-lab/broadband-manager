@@ -96,7 +96,7 @@ class Tests(unittest.TestCase):
   import speed
   obj=speed.Tests();obj.current={}
   def stub(args,timeout=5,data=None):
-   if 'speedtest' in args[0]:return 0,json.dumps({'type':'result','server':dict(name='Test',country='CN'),'download':dict(bytes=8000000,bandwidth=90000000),'upload':dict(bytes=9000000,bandwidth=11000000)}).encode(),b''
+   if 'speedtest' in args[0]:return 0,json.dumps({'type':'result','server':dict(id=30852,name='Test',country='CN'),'download':dict(bytes=8000000,bandwidth=90000000),'upload':dict(bytes=9000000,bandwidth=11000000)}).encode(),b''
    if data:return 0,('size=%d\n200'%len(data)).encode(),b''
    return 0,('206 '+str(int(args[args.index('--range')+1][2:])+1)).encode(),b''
   obj.exec=stub

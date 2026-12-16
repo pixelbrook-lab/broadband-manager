@@ -1,4 +1,4 @@
-let seconds=86400,bucket=0,points=[],active=-1,lastRead=0,stale=false,quickTimer,trialTimer,renderPlan=false;
+let seconds=86400,points=[],active=-1,lastRead=0,stale=false,quickTimer,trialTimer,renderPlan=false;
 const unit=v=>Number.isFinite(v)?Number(v).toFixed(2)+' Mbps':'—';
 
 const off=()=>!D||stale||!D.online||!D.sample_ok;
@@ -10,22 +10,15 @@ function sortedRows(key){
  if(offDevices())return [];
  return D.devices.filter(d=>d[key]>0).map(d=>({n:d.name||'未识别设备',v:d[key],mac:d.mac})).sort((a,b)=>b.v-a.v)
 }
-function showRank(){
- mark('deviceBucket','sort',bucket);
- const current=sortedRows(bucket?'tx':'recent'),amount=sum(current.map(x=>x.v)),rows=current.slice(0,3);
- if(current.length>3)rows.push({n:'其他设备',v:sum(current.slice(3).map(a=>a.v)),mac:''});
- html('rank5',rows.map((x,i)=>'<div class="rank"><span class="group">'+symbol(i===3?'network':/电脑|pc|desktop/i.test(x.n)?'screen':/nas|存储/i.test(x.n)?'server':'devices')+'<span title="'+esc(x.n)+'">'+esc(x.n)+'</span></span><div class="track"><i style="width:'+100*x.v/amount+'%"></i></div><b class="num">'+size(x.v)+'</b><small>'+(100*x.v/amount).toFixed(1)+'%</small></div>').join('')||blank(offDevices()?'设备信息暂不可用。':'该时段没有可归属的上传。'));
- text('devicesNote',offDevices()?'暂不推断上传来源。':bucket?'本月累计只供查账，不用于判断此刻的上传来源。':'按设备账占比计算，约 30 秒更新。已覆盖 '+Math.round(D.device_span||0)+' 秒。')
-}
 function showBudget(){
  const c=D.cfg,a=D.amount;
- html('windows5',stale?blank('等待采集恢复。'):[0,1,2].map(i=>{
-   const x=a[i]/1e9,max=[c.hour,c.six,c.budget][i],hot=x>=[c.hour,c.six,c.day][i];
-   const coverage=D.coverage[i]<[60,360,1440][i]*.97?' · 部分':'';
-   return '<div class="spanline'+(hot?' hot':'')+'"><div class="labels"><span>近 '+[1,6,24][i]+' 小时'+coverage+'</span><span><b class="num '+(hot?'over':'')+'">'+fmt(x)+'</b><small> / '+max+' GB</small></span></div><div class="track"><i style="width:'+Math.min(100,x/max*100)+'%"></i>'+(i===2?'<em style="left:'+100*c.day/c.budget+'%"></em>':'')+'</div></div>'
+ html('windows5',stale?blank('等待采集恢复。'):[0,1,2,3].map(i=>{
+   const x=a[i]/1e9,max=[c.hour,c.six,c.budget,c.week][i],hot=x>=[c.hour,c.six,c.day,c.week][i];
+   const coverage=D.coverage[i]<[60,360,1440,10080][i]*.97?' · 部分':'';
+   return '<button type="button" data-window="'+[3600,21600,86400,604800][i]+'" aria-pressed="'+(seconds===[3600,21600,86400,604800][i])+'" class="spanline'+(hot?' hot':'')+'"><span class="labels"><span>近 '+['1 小时','6 小时','24 小时','7 天'][i]+(i===3?' · 仅提醒':'')+coverage+'</span><span><b class="num '+(hot?'over':'')+'">'+fmt(x)+'</b><small> / '+max+' GB</small></span></span><span class="track"><i style="width:'+Math.min(100,x/max*100)+'%"></i>'+(i===2?'<em style="left:'+100*c.day/c.budget+'%"></em>':'')+'</span></button>'
  }).join(''));
  const rem=[c.hour,c.six,c.day,c.budget].map((v,i)=>v-a[Math.min(2,i)]/1e9);
- text('spanNote',stale?'旧统计不代表现在的用量。':'24 小时 '+c.day+' GB 进入三级，'+c.budget+' GB 紧急保护。近 7 天 '+gb(a[3])+' / '+c.week+' GB，已覆盖 '+fmt(D.coverage[3]/1440)+' 天。');
+ text('spanNote',stale?'旧统计不代表现在的用量。':'24 小时 '+c.day+' GB 进入三级，'+c.budget+' GB 紧急保护。7 天已记录 '+progressText(D.coverage[3]*60)+'。点各行查看对应曲线。');
  if(stale||!D.online||D.problem||!D.cfg.enabled)return;
  const last=(D.rateGraph||[]).slice(-12).filter(v=>v[1]!=null);
  if(last.length<10||sum(last.map(v=>v[1]))/last.length<.5)return;
@@ -71,11 +64,8 @@ function home(){
  }else if(!stale&&D.warning)note.push('用量已达到提醒线，尚未附加限速。');
  if(D.testing)note.push(D.testing.phase);
  text('healthMessage',join(note));show('healthMessage',!!note.length);
- showRank();showBudget();setRange(seconds);quickState()
+ setRange(seconds);showRank();showBudget();quickState()
 }
-onButtons('range5','range',k=>{active=-1;try{localStorage.setItem(savedSpan,k)}catch(e){}setRange(+k)});
-onButtons('deviceBucket','sort',k=>{bucket=+k;showRank()});
-$('whoLink').onclick=()=>{sub='devices';$('devSort').value='recent';page('usage')};
 $('seeUploads').onclick=()=>{page('test');if(D.last_upload){$('historyKind').value=D.last_upload.kind==='full'?'full':D.last_upload.profile||'normal';updateHistoryPlot()}goTrend()};
 $('quick').onclick=()=>{
  if(D.testing){page('test');$('bench').scrollIntoView({block:'start'});return}

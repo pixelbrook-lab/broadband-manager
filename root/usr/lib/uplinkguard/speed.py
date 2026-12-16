@@ -4,7 +4,7 @@ import subprocess, shutil, statistics
 from pathlib import Path
 from core import WAN,net_bytes,offset,run,ensure
 import mirrors as M
-import endpoints as E
+import endpoints as E,ookla as O
 from endpoints import UPLOADS
 from meter import Meter
 
@@ -30,9 +30,14 @@ def ping_one(name,host,size,count=4):
     except (OSError,ValueError,subprocess.TimeoutExpired):out['note']='探测超时或不支持'
     return out
 
-def probes():
+def probes(family='both',depth='standard',step=None):
+    ensure(family in ('both','v4','v6') and depth in ('fast','standard','deep'),'探测选项无效')
+    count={'fast':2,'standard':4,'deep':8}[depth]
+    if step:step(phase='检查 DNS')
     dest=[('国内 IPv4','223.5.5.5'),('国内 IPv6','2400:3200::1')]
-    for r in json.loads(run('ip','-j','-4','route','show','default')):
+    if family=='v4':dest=dest[:1]
+    if family=='v6':dest=dest[1:]
+    for r in json.loads(run('ip','-j','-4','route','show','default')) if family!='v6' else ():
         if r.get('dev')==WAN and r.get('gateway'):
             dest.insert(0,('运营商网关',str(ipaddress.IPv4Address(r['gateway']))));break
     t=time.monotonic()
@@ -41,7 +46,8 @@ def probes():
     except subprocess.TimeoutExpired:pass
     ms=round((time.monotonic()-t)*1000)
     with cf.ThreadPoolExecutor(max_workers=6) as pool:
-        futures=[pool.submit(ping_one,n,ip,s) for n,ip in dest for s in [56,1400]]
+        if step:step(phase='检查网关与公网' if family!='v6' else '检查 IPv6 公网',dns_ok=dns,dns_ms=ms)
+        futures=[pool.submit(ping_one,n,ip,s,count) for n,ip in dest for s in [56,1400]]
         return dict(probes=[q.result() for q in futures],dns_ok=dns,dns_ms=ms)
 
 def tcp():
@@ -79,6 +85,8 @@ class Tests:
         if self.stop.is_set():raise InterruptedError('已停止测速')
     def exec(self,args,timeout=20,data=None):
         self.cancelled()
+        if self.current and self.current.get('kind')=='full' and args[0]==shutil.which('speedtest'):
+            return O.stream(self,args,timeout)
         if args[0]=='curl' and self.current and self.current.get('kind')=='small':
             return self.meter.transfer(self,args,timeout,data)
         with self.lock:
@@ -104,7 +112,8 @@ class Tests:
     def start(self,kind,limits,node=0,calibration=False,mirror='auto',direction='both',profile='normal',upload='duke',second='',context=None):
         ensure(not self.current,'已有测速任务')
         ensure(kind in ('probe','small','full','latency'),'未知测速类型')
-        ensure(node in (0,30852),'无效测速节点')
+        ensure(type(node)==int and ((kind!='full' and node==0) or
+               (kind=='full' and (node in (0,30852) or (context or {}).get('requested',{}).get('id')==node))),'无效测速节点')
         if kind=='small':M.validate(mirror,direction)
         validate_options(kind,profile,upload,second,direction)
         self.stop.clear();self.meter=Meter();self.addresses={}
@@ -210,26 +219,32 @@ class Tests:
     def full(self,node):
         path=shutil.which('speedtest')
         ensure(path,'未安装可用的 Ookla CLI，请用小流量测速')
-        self.step(phase='Ookla 正在连接节点和测试双向带宽',server='昆山 30852' if node else 'Ookla 自动选点')
-        args=[path,'-I',WAN,'-p','no','-f','json']
-        if node:args+=['-s',str(node)]
-        c,out,err=self.exec(args,105)
-        if c:
-            text=(out+err).decode('utf8','replace').lower()
-            if 'license' in text:raise ValueError('Ookla 条款尚未确认，请在路由器上自行确认后重试')
-            if 'configur' in text:raise ValueError('Ookla 无法读取节点配置，换小流量测试或稍后再试')
-            raise ValueError('Ookla 节点或连接失败，请换节点或改用小流量测试')
-        x=json.loads(out)
-        ensure(x.get('type')=='result','未取得完整测速结果')
-        node=x['server']
-        speed={}
-        for k,z in [('down','download'),('up','upload')]:
-            speed[k]=round(float(x[z]['bandwidth'])*8/1e6,2)
-            speed[k+'_bytes']=int(x[z]['bytes'])
-            speed[k+'_latency']=x[z].get('latency',{}).get('iqm')
-        self.step(server=' · '.join(str(node.get(k,''))[:50] for k in ('name','location','country')),
-                  idle=dict(mean=x.get('ping',{}).get('latency'),jitter=x.get('ping',{}).get('jitter')),
-                  loss=x.get('packetLoss'),**speed)
+        src=self.current.get('source','system')
+        req=self.current.get('requested') or {}
+        label=req.get('name') or ('昆山杜克大学' if node==30852 else 'Ookla 自动选择')
+        name=label+(' · '+str(node) if node else '')
+        self.step(phase='读取 Ookla 配置',server=name)
+        args=O.test_args(path,src,node)
+        c,out,err=self.exec(args,112)
+        if c or not out:raise ValueError(O.failure(out+err))
+        try:x=json.loads(out)
+        except Exception:raise ValueError('未收到可解析的完整结果')
+        ensure(type(x)==dict and x.get('type')=='result','未取得完整测速结果')
+        srv=x.get('server') or {}
+        raw=srv.get('id');actual=int(raw) if str(raw).isdigit() and len(str(raw))<=9 else self.current.get('actual_node')
+        rates={}
+        for side,field in [('down','download'),('up','upload')]:
+            v=x.get(field) or {}
+            bw=O.number(v.get('bandwidth'));count=O.number(v.get('bytes'))
+            ensure(bw is not None and count is not None,'测速结果缺少传输数据')
+            rates[side]=round(bw*8/1e6,3);rates[side+'_bytes']=int(count)
+            rates[side+'_latency']=O.number((v.get('latency') or {}).get('iqm'))
+        self.step(server=O.server_label(srv) or name,actual_node=actual,
+                  idle=dict(mean=O.number(x.get('ping',{}).get('latency')),jitter=O.number(x.get('ping',{}).get('jitter')),target='测速站'),
+                  loss=O.number(x.get('packetLoss')),**rates)
+        if not actual or (node and actual!=node):
+            self.step(changed=True,station_mismatch=True,detail='未能核实实际站点，结果不用于基准或校准。')
+            return 'partial'
         return 'ok'
     def work(self,kind,node):
         begin=net_bytes();stat=tcp();state='failed'
@@ -238,7 +253,7 @@ class Tests:
             ensure(begin,'宽带接口当前未连接')
             if kind=='probe':
                 self.step(phase='对照网关和公网的大小包')
-                result=probes();self.step(**result)
+                result=probes(self.current.get('family','both'),self.current.get('depth','standard'),self.step);self.step(**result)
                 state='ok' if any(z['received'] for z in result['probes']) else 'failed'
             elif kind=='latency':state=E.measure(self,self.current['scope'])
             elif kind=='small':state=self.limited()

@@ -16,10 +16,10 @@ def view():
     markup=read(web/'panel.html')
     for k,z in chunks.items():markup=markup.replace('@@'+k+'@@',z)
     assert not re.search(r'@@|__DATA__|离线预览|真实记录|模拟场景|2026 年',markup)
-    code=read(web/'main.js').replace('__HTML__',json.dumps(markup,ensure_ascii=False)).replace('__STYLE__',json.dumps('\n'.join(read(web/n) for n in ('theme.css','monitor.css','polish.css','studio.css')),ensure_ascii=False)).replace('__ICONS__',read(web/'icons.js'))
-    for module in ['monitor','plot','integrations','studio','refresh']:
+    code=read(web/'main.js').replace('__HTML__',json.dumps(markup,ensure_ascii=False)).replace('__STYLE__',json.dumps('\n'.join(read(web/n) for n in ('theme.css','monitor.css','polish.css','studio.css','unified.css')),ensure_ascii=False)).replace('__ICONS__',read(web/'icons.js'))
+    for module in ['monitor','plot','integrations','linkage','studio','modes','refresh']:
         code=code.replace('__'+module.upper()+'__',read(web/(module+'.js')))
-    assert not re.search(r'__(MONITOR|PLOT|INTEGRATIONS|STUDIO|REFRESH|HTML|STYLE)__',code)
+    assert not re.search(r'__(MONITOR|PLOT|INTEGRATIONS|LINKAGE|MODES|STUDIO|REFRESH|HTML|STYLE)__',code)
     f=root/'www/luci-static/resources/view/uplinkguard/overview.js'
     write(f,code)
     subprocess.run(['node','--check',str(f)],check=True)

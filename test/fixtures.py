@@ -34,6 +34,12 @@ def fixtures():
     diagnosis=dict(title='单站短测 · 等待复核',detail='当前没有额外限速，需在空闲时复测。',state='warn'),
     sqm=dict(algorithm='CAKE',device='pppoe-wan',upload=90000,download=450000))
  st['last'].extend([dict(kind='small',direction='up',up=val,up_name='昆山杜克大学',profile='normal',state='ok',started=now-1260-i*3780,up_bytes=512*1024) for i,val in enumerate([3.2,8.9,5.6,4.5,7.4,10,6.8,5,5.6,16,2.8,8.4])])
+ rows=[dict(id=30852,name='昆山杜克大学',region='中国大陆 · 昆山',local=True),dict(id=45678,name='示范网络',region='日本 · 东京',local=False),dict(id=54321,name='Example speed network with a rather long title',region='韩国 · 首尔',local=False)]
+ st['directory']=dict(installed=True,loading='',wan=dict(rows=rows,at=now-12,count=len(rows)),system=dict(rows=rows,at=now-15,count=len(rows)))
+ st['last']+=[
+     dict(kind='small',state='ok',started=now-290,direction='up',profile='normal',upload='cmhk',up_name='中国移动香港',up=4.586),
+     dict(kind='full',state='failed',started=now-470,ended=now-440,source='wan',node=30852,detail='Ookla 配置读取超时，请切换路径或刷新目录'),
+     dict(kind='full',state='ok',started=now-500,ended=now-482,source='system',node=30852,actual_node=30852,server='示范网络',idle=dict(mean=28.76,jitter=.24),down=429.8,up=75.6,trace=dict(down=[320,400,415,421,420,428,429],up=[30,66,78,72,74,73,76]))]
  return st,dict(days=testdays)
 
 

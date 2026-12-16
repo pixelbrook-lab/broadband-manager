@@ -5,7 +5,7 @@ import core as C
 from core import DATA,RUN,WAN,ensure,save,load,run
 import shaper as S
 import speed as SPEED
-import trends
+import trends,ookla as O
 import mirrors as M
 import insights as I, pcsync as PC, queues as Q
 SOCK=RUN/'control.sock'
@@ -83,6 +83,7 @@ class Daemon:
         self.prefs=self.db.read('prefs',{})
         self.passes=self.db.read('passes',{})
         self.running=SPEED.Tests()
+        self.directory=O.Directory(DATA)
         self.previous=self.db.tests()
         self.latest=self.db.latest_upload()
         self.latency=C.load(RUN/'latency.json',{});self.meter_at=0
@@ -244,7 +245,7 @@ class Daemon:
             watchdog=bool(0<=time.monotonic()-load(RUN/'watch',-100)<22))
         recent=[r[1] for r in self.recentRates if ts-60<r[0]<=ts and r[1] is not None]
         busy=bool(len(recent)>=6 and sum(recent)/len(recent)>max(1,(self.hard.get('upload') or 0)*.00012))
-        report.update(last_test_time=self.lastTest,sqm=self.sqm,trial=self.trial.info(),last_upload=self.latest,computers=self.pc.list(),
+        report.update(directory=self.directory.view(),last_test_time=self.lastTest,sqm=self.sqm,trial=self.trial.info(),last_upload=self.latest,computers=self.pc.list(),
                       uploads=list(SPEED.UPLOADS.values()),baselines=self.baselines,
                       sample_ok=self.sample_ok,busy_line=busy,device_time=self.lasthost,
                       timezone=int(time.strftime('%z',time.localtime(ts)) or '+0800'),
@@ -295,6 +296,15 @@ class Daemon:
                 v=x.get('period') or None
                 ensure(not v or v in self.monthList,'账期不存在')
                 return I.protocols(v,x.get('mac'))
+            if tab=='window':
+                result=self.db.rollup.read(x,ts,self.db.hostbuf)
+                for row in result['rows']:
+                    key=row['mac'];row['name']=self.tags(key) if key not in ('local','wg') else {'local':'路由器及未归类','wg':'WireGuard'}[key]
+                return result
+            if tab=='deviceDaily':
+                mac=x.get('mac')
+                ensure(C.valid_mac(mac) or mac in ('local','wg'),'设备无效')
+                return self.db.rollup.days(mac,ts,x.get('days',30),self.db.hostbuf)
             if tab=='deviceDays':
                 mac=x.get('mac')
                 ensure(C.valid_mac(mac),'设备无效')
@@ -305,6 +315,13 @@ class Daemon:
                 ensure(period in self.monthList,'没有该月记录')
                 return sorted(C.hosts(period).values(),key=lambda r:-r['tx'])[:90]
             raise ValueError('未支持的记录类型')
+        if method=='directory':
+            ensure(not self.running.current and not self.calib and not self.trial.state,'请先结束测速或带宽试用')
+            ensure(self.connected and x.get('confirm') is True,'请确认联网获取官方目录')
+            latency=x.get('latency') is True
+            if latency:ensure(x.get('confirm_region') is True,'节点延迟检测可能包含跨区路径')
+            self.directory.start(x.get('source','wan'),latency)
+            self.publish(ts);return True
         if method=='receive':
             ans=self.pc.receive(x)
             if x.get('op') in ('pair','leave','push'):self.publish(ts)
@@ -356,7 +373,20 @@ class Daemon:
             ensure(self.connected,'当前未拨号')
             ensure(mode in ['probe','small','full','latency'],'无此测速模式')
             node=x.get('node',0)
-            ensure(type(node)==int and node in (0,30852),'节点无效')
+            ensure(type(node)==int and (mode=='full' or node==0),'节点无效')
+            ctx={}
+            if mode=='full':
+                ensure(not self.directory.active,'请等待官方目录更新完成')
+                route=x.get('source','wan')
+                req=self.directory.lookup(route,node)
+                ensure(x.get('confirm_full') is True,'完整测速需要单独确认数据量')
+                if not req['local']:ensure(x.get('confirm_region') is True,'自动选点及跨区站需确认')
+                if route=='wan':O.source_ip()
+                ctx=dict(source=route,requested=req)
+            if mode=='probe':
+                family=x.get('family','both');depth=x.get('depth','standard')
+                ensure(family in ('both','v4','v6') and depth in ('fast','standard','deep'),'无效体检参数')
+                ctx=dict(family=family,depth=depth)
             mirror=x.get('mirror','auto');direction=x.get('direction','both')
             if mode=='small':M.validate(mirror,direction)
             else:ensure(mirror=='auto' and direction=='both','仅小流量测速可指定镜像与方向')
@@ -381,7 +411,7 @@ class Daemon:
             quiet=len(samples)>=6 and sum(samples)/len(samples)<=max(1,(self.hard.get('upload') or 0)*.00005)
             try:
                 self.running.start(mode,hardware(),node,cal,mirror,direction,profile,upload,second,
-                    {'stage':self.policy.stage,'quiet':quiet,'plan_up':self.cfg['plan_up'],'scope':scope if mode=='latency' else ''})
+                    {'stage':self.policy.stage,'quiet':quiet,'plan_up':self.cfg['plan_up'],'scope':scope if mode=='latency' else '',**ctx})
             except Exception:
                 if self.calib:self.calib=False;self.restore()
                 raise
@@ -423,7 +453,7 @@ class Daemon:
         return True
     def close(self):
         try:
-            self.running.cancel();self.restore()
+            self.directory.stop();self.running.cancel();self.restore()
             self.persistence(int(time.time()))
             self.log('服务','已退出并撤销临时限速')
         finally:
@@ -487,7 +517,7 @@ def main(args):
                 ensure(len(args)==2 and len(args[1])<10000,'请求长度错误')
                 item=json.loads(base64.b64decode(args[1],validate=True))
                 method=item.get('method')
-                ensure(method in ('history','test','config','pass','release','cancel','device','pair','unpair-pending','forget','baseline','sqm-start','sqm-confirm','sqm-cancel'),'不支持该操作')
+                ensure(method in ('history','test','config','pass','release','cancel','device','pair','unpair-pending','forget','baseline','sqm-start','sqm-confirm','sqm-cancel','directory'),'不支持该操作')
                 payload=json.loads(item.get('body') or '{}')
                 ans=send(method,payload)
             else:ans=send('pc',json.loads(sys.stdin.buffer.read(120000)))

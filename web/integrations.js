@@ -18,7 +18,7 @@ let allRead=false;
 $('chooseRef').onclick=()=>{
  const eligible=records.slice(0,60).filter(r=>r.up>0&&r.state==='ok'&&r.quiet&&!r.changed&&!r.stage&&!r.calibration&&r.profile==='normal'&&r.plan_up===D.cfg.plan_up&&r.limits?.upload===D.hardware.upload);
  if(eligible.length<3){modal('健康参考',blank('至少需要三次升级后采集的空闲常规实测。不同节点、微量预检、双站对比、保护或校准中的记录均不能混用。'),'知道了');return}
- const list=eligible.map(r=>'<label class="checkline"><input type="checkbox" data-ref="'+r.started+'"><span>'+esc(ts(r.started))+' · '+esc(serverName(r))+' · '+esc(perfName(r))+' · '+esc(r.up)+' Mbps</span></label>').join('');
+ const list=eligible.map(r=>'<label class="checkline"><input type="checkbox" data-ref="'+r.started+'"><span>'+esc(ts(r.started))+' · '+esc(serverName(r)+(r.kind==='full'?' · '+routeLabel(r.source):''))+' · '+esc(perfName(r))+' · '+esc(r.up)+' Mbps</span></label>').join('');
  modal('哪些记录代表正常上行？',blank('请选同一站点和规格的 3 至 12 次健康结果，取中位数。套餐或上限改变后原参考不再参与判断。')+'<div class="scrollbox">'+list+'</div>','确认设定',async()=>{
   const starts=Array.from($('body').querySelectorAll('input[data-ref]:checked')).map(v=>+v.dataset.ref);
   await control('baseline',{starts,confirm:true},'已保存健康参考');renderUpHistory()
@@ -38,8 +38,8 @@ $('exportTests').onclick=safeAction(async()=>{
    if(a.length<100||a.at(-1).started>=before)break;
    before=a.at(-1).started
  }
- const names=['测试时间','项目','结果','服务器','上传 Mbps','下载 Mbps','确认上传字节','测试前空闲','SQM 上传 Kbps','SQM 下载 Kbps','保护档位','负载变化','峰值单核 %','本机 TCP 重传增量','公网发送字节','备注'];
- const lines=tests.flatMap(r=>(r.samples?.length?r.samples:[null]).map(v=>[timeFull(r.started),perfName(r),r.state,v?v.name:r.server,v?v.up:r.up,r.down,v?v.bytes:r.up_bytes,r.quiet,r.limits?.upload,r.limits?.download,r.stage,r.changed,r.peak,r.retrans,r.wan_tx,v?.error||r.detail]));
+ const names=['测试时间','项目','结果','服务器','上传 Mbps','下载 Mbps','确认上传字节','测试前空闲','SQM 上传 Kbps','SQM 下载 Kbps','保护档位','负载变化','峰值单核 %','本机 TCP 重传增量','公网发送字节','路径','请求节点','实连编号','延迟对象','用时秒','备注'];
+ const lines=tests.flatMap(r=>(r.samples?.length?r.samples:[null]).map(v=>[timeFull(r.started),perfName(r),r.state,v?v.name:r.server,v?v.up:r.up,r.down,v?v.bytes:r.up_bytes,r.quiet,r.limits?.upload,r.limits?.download,r.stage,r.changed,r.peak,r.retrans,r.wan_tx,r.kind==='full'?routeLabel(r.source):'',r.kind==='full'?r.node||'自动':r.upload||r.mirror,r.actual_node,r.idle?.target,r.ended&&r.ended-r.started,v?.error||r.detail]));
  csv('宽带管家-检测报告',[names,...lines]);notify('已导出最近 '+tests.length+' 条检测记录，单次最多 2400 条。')
 });
 $('exportBill').onclick=()=>csv('设备账单-'+(month||D.months[0]||'本期'),[['设备','上传字节','下载字节'],...(month?prior:D.devices).map(v=>[v.name,v.tx,v.rx])]);
@@ -57,13 +57,6 @@ async function protocols(reset=false){
  }catch(e){if(seq===billSeq)html('protocolRows',blank(msg(e)))}
 }
 $('protocolDevice').onchange=()=>protocols();
-async function deviceHistory(r){
- try{
-  const a=await history('deviceDays',{mac:r.mac}),rows=new Map();
-  for(const [h,up,down] of a){const day=timeFull(h*3600).slice(0,10);const v=rows.get(day)||[0,0];v[0]+=up;v[1]+=down;rows.set(day,v)}
-  modal(r.name+' · 近 30 天',blank('仅列已采集的设备增量，首尾日期可能不完整。')+([...rows].reverse().map(([d,v])=>noteCell(d,'上传 '+size(v[0])+'　下载 '+size(v[1]))).join('')||blank('暂无设备历史。')),'关闭')
- }catch(e){notify(msg(e),true)}
-}
 async function rulesData(){
  try{hourly=await history('hourly');if(tab==='rules')model()}catch(e){hourly=[];if(tab==='rules')model()}
 }

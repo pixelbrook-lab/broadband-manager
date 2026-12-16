@@ -23,6 +23,11 @@ def run():
     args=json.loads(vals[-1]) if vals else {}
     if method=='history':
      z=args['tab']
+     if z=='window':
+      n=args['end']-args['begin']
+      rows=[dict(mac=r['mac'],name=r['name'],tx=int(r['tx']*n/1e6),rx=int(r['rx']*n/1e6),peak=3.141) for r in status['devices']]
+      return dict(ok=True,data=dict(begin=args['begin'],end=args['end'],rows=rows,seconds=n,devices=len(rows),minutes=n//60,tx=sum(r['tx'] for r in rows),rx=sum(r['rx'] for r in rows),point=args.get('point')))
+     if z=='deviceDaily':return dict(ok=True,data=[['2026-01-03',444400,5566]])
      if z=='trend':
       span=args['span'];step={3600:1,21600:3,86400:10,259200:30,604800:60}[span]
       count=span//(step*60);now=status['now']
@@ -35,7 +40,7 @@ def run():
      return dict(ok=True,data=val)
     assert method=='control'
     kind=vals[0];posts.append((kind,args))
-    if kind=='test':status['testing']=dict(kind=args['kind'],state='running',phase='连接服务器',started=status['now'])
+    if kind=='test':status['testing']=dict(args,state='running',phase='连接服务器',started=status['now'])
     if kind=='cancel':status['testing']=None
     if kind=='config':status['cfg']=args
     if kind=='pair':return dict(ok=True,data={'code':'EXAMPLE-ONLY-NOT-A-PAIRING-KEY','seconds':300,'id':'1'*24})
@@ -81,7 +86,23 @@ def run():
    q.locator('#graph').press('Home');assert q.locator('#tip').is_visible()
    if w in (1440,390):
     click('#peakToggle');assert q.locator('#peakToggle').get_attribute('aria-pressed')=='false';click('#peakToggle')
-   click('[data-sort="1"]');assert '本月' in txt('#devicesNote')
+   until('#devicesNote','24 小时')
+   if w in (1440,390):
+    q.locator('#deviceBucket').select_option('custom');confirm();until('#devicesNote','分钟账')
+    locked=txt('#devicesNote')
+    click('#whoLink');until('#devSummary','所选时段')
+    q.locator('#devPeriod').select_option('custom');q.locator('#modal[open]').wait_for();click('#close')
+    click('nav [data-page="home"]');until('#devicesNote','分钟账')
+    assert locked==txt('#devicesNote')
+    q.locator('#deviceBucket').select_option('follow')
+   click('#inspectPeak');until('#modal','采集');confirm();until('#devSummary','所选时段')
+   q.locator('#devPeriod').select_option('3600');until('#devSummary','1 小时')
+   click('nav [data-page="home"]')
+   q.locator('#deviceBucket').select_option('month');until('#devicesNote','本月')
+   click('#whoLink');until('#devSummary','本月')
+   click('nav [data-page="home"]');click('[data-window="604800"]')
+   until('#devicesNote','1 周');assert q.locator('[data-range="604800"]').get_attribute('aria-pressed')=='true'
+   click('[data-range="86400"]')
    click('#quick');q.locator('#quickProfile').select_option('micro');confirm()
    assert posts[-1][1]['direction']=='up' and posts[-1][1]['profile']=='micro'
    q.locator('#cancel').wait_for()
@@ -90,8 +111,8 @@ def run():
    cancel()
    click('nav [data-page="usage"]');shape('devices')
    click('[data-details]');q.locator('#modal[open]').wait_for();click('#close')
-   click('[data-edit]');q.locator('#nickname').fill('客厅电脑');q.locator('#mins').select_option('15');confirm()
-   assert posts[-1][0]=='pass'
+   click('[data-edit]');q.locator('#nickname').fill('客厅电脑');q.locator('#deviceCap').fill('2.5');q.locator('#mins').select_option('15');confirm()
+   assert posts[-1][0]=='pass' and posts[-2][0]=='device' and posts[-2][1]['cap']==2500
    click('[data-u="bills"]');until('#protocolRows','HTTPS');shape('protocols')
    q.locator('#period').select_option('2026-11-01');q.wait_for_timeout(80)
    click('[data-u="history"]');click('[data-g="1"]');assert '实时' in txt('#curveTitle');shape('history')
@@ -126,7 +147,36 @@ def run():
    click('#run');assert '香港' in txt('#modal') and '1 MiB' in txt('#modal');confirm()
    assert posts[-1][1]['second']=='cmhk' and posts[-1][1]['confirm_region'];cancel()
    q.locator('#secondNode').select_option('twf');click('#run');assert '台湾' in txt('#modal');click('#close')
-   click('[data-t="2"]');click('#cal');assert q.locator('#calInfo').is_visible()
+   q.locator('#profile').select_option('normal')
+   assert txt('#dialValue')=='6.72' and q.locator('#cellDown').is_hidden()
+   click('#selectUp');click('[data-station="cmhk"]')
+   assert txt('#dialValue')=='4.586'
+   click('#selectUp');click('[data-station="duke"]')
+   assert txt('#dialValue')=='6.72' and '香港' not in txt('#dialSource')
+   shape('up')
+   click('[data-t="0"]');shape('probe')
+   assert q.locator('#speedMetrics').is_hidden() and '1400 B' in txt('#probeMetrics')
+   q.locator('#family').select_option('v6')
+   assert '国内 IPv4' not in txt('#probeMetrics') and txt('#dialValue')=='—'
+   click('[data-t="2"]');shape('full')
+   assert q.locator('#node option').count()==4
+   assert '超时' in txt('#errorPane') and '30 秒' in txt('#errorPane')
+   click('#selectFull');q.locator('#stationArea').select_option('away')
+   q.locator('#stationFilter').fill('45678');assert q.locator('[data-full]').count()==1
+   click('[data-full="45678"]')
+   assert txt('#dialValue')=='—' and q.locator('#errorPane').is_hidden()
+   click('#run');assert '跨区' in txt('#modal') and '数 GB' in txt('#modal');click('#close')
+   click('#directoryRefresh');assert '不会开始测速' in txt('#modal');click('#close')
+   click('#directoryPing');assert 'TCP' in txt('#modal');click('#close')
+   q.locator('#fullRoute').select_option('system');assert txt('#dialValue')=='75.6'
+   shape('fullDone')
+   click('#cal');assert q.locator('#calInfo').is_visible() and txt('#dialValue')=='—'
+   click('#run');assert '单次校准' in txt('#modal');click('#close')
+   click('#cal');q.locator('#fullRoute').select_option('wan')
+   assert q.locator('#node').input_value()=='45678'
+   click('#run');confirm()
+   assert posts[-1][1]['confirm_region'] and posts[-1][1]['confirm_full'] and posts[-1][1]['node']==45678
+   cancel()
    click('nav [data-page="home"]')
    status['stage']=1;status['targetName']='客厅电脑';status['plan']=dict(mac='02:00:00:00:01:01',bulk=12000)
    refresh();assert '12 Mbps' in txt('#guard5')

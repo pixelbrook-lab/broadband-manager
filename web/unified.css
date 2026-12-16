@@ -1,0 +1,223 @@
+/* Paired graph and device controls */
+.ugshell .curveFoot{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;margin-top:8px}
+.ugshell .mm .curveFoot .coverNote{margin:0;line-height:1.55}
+.ugshell #inspectPeak{color:#ffda97;font-weight:600;font-size:13px;flex:none;padding:3px 5px;min-height:36px;border-radius:6px}
+.ugshell #inspectPeak:hover,.ugshell #inspectPeak:focus-visible{background:#ffffff16}
+.ugshell #deviceBucket,.ugshell .deviceTools select,.ugshell #deviceDays{background:var(--paper);color:var(--ink);font-size:14px;min-height:42px;border:1px solid var(--line);padding:6px 8px;border-radius:9px;min-width:0;max-width:100%}
+.ugshell #deviceBucket{max-width:58%}
+.ugshell #windows5{display:grid;gap:2px;margin:9px 0}
+.ugshell .mm #windows5 .spanline{display:grid;width:100%;gap:5px;min-height:51px;padding:7px 0;border-radius:7px;color:var(--ink);position:relative}
+.ugshell #windows5 .spanline .labels{margin:0;line-height:1.5}
+.ugshell #windows5 .track{display:block;position:relative;width:100%;height:7px}
+.ugshell #windows5 .spanline:hover,.ugshell #windows5 .spanline:focus-visible{background:var(--paper)}
+.ugshell #windows5 .spanline[aria-pressed=true] .labels>span:first-child{font-weight:650;color:var(--teal)}
+.ugshell #windows5 .track i,.ugshell .sentCol .track i{min-width:0}
+.ugshell .inspectMeta{display:grid;gap:5px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ugshell .deviceTop>div:first-child{flex:1 1 280px;min-width:0}
+.ugshell .deviceTools{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.ugshell #deviceRows{margin-top:12px}
+.ugshell #deviceRows .item{display:grid;grid-template-columns:minmax(125px,1.18fr) minmax(110px,1.3fr) minmax(130px,1fr) minmax(114px,auto);gap:14px 28px;align-items:center;padding:17px 0}
+.ugshell #deviceRows .item>div{min-width:0}
+.ugshell #deviceRows .item small{display:block;line-height:1.6}
+.ugshell #deviceRows .item b{line-height:1.7}
+.ugshell #deviceRows .item .deviceActions{display:flex;flex-direction:row;align-items:center;gap:8px;justify-content:end}
+.ugshell .deviceActions .textbtn{min-height:42px;padding:6px 10px;border-radius:8px}
+.ugshell .deviceActions .textbtn:hover,.ugshell .deviceActions [data-edit]{text-decoration:none;background:var(--soft)}
+.ugshell .sentCol b{color:var(--teal)}
+.ugshell .sentCol .track,.ugshell #dailyItems .track{height:5px;margin:6px 0 1px}
+.ugshell #dailyItems{margin-top:10px}
+.ugshell #dailyItems .fact{padding:12px 0 3px;border:0}
+@media(max-width:840px){
+ .ugshell #deviceRows .item{gap:11px}
+}
+@media(max-width:720px){
+ .ugshell .deviceTools{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);width:100%}
+ .ugshell #deviceRows .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;padding-block:13px}
+ .ugshell #deviceRows .item .deviceActions{grid-column:2;grid-row:1;gap:4px}
+ .ugshell #deviceRows .item .idHead{grid-column:1;grid-row:1}
+ .ugshell .deviceActions .textbtn{min-width:44px;padding:4px 6px}
+ .ugshell #deviceRows .item b{font-size:14px}
+ .ugshell .curveFoot{gap:7px}
+ .ugshell .mm #windows5 .spanline{min-height:53px}
+ .ugshell #deviceBucket,.ugshell .deviceTools select,.ugshell #deviceDays{font-size:13px;min-height:44px;padding-inline:6px}
+ .ugshell .mm #windows5 .spanline .labels{font-size:13px;gap:4px}
+ .ugshell .mm .curveFoot .coverNote{font-size:11.5px}
+ .ugshell #inspectPeak{padding:2px;min-height:44px}
+}
+@media(max-width:370px){
+ .ugshell #deviceBucket{max-width:61%;font-size:12px}
+ .ugshell #deviceRows .item{gap:6px}
+ .ugshell .mm #windows5 .spanline .labels>span:last-child{white-space:nowrap}
+}
+/* Same positions and dimensions across all three tasks. */
+#bench[data-stage=ready]{--tone:#425f76;--wash:#e3edf5;--wash2:#e4f1f2;--glow:#475e7321}
+#bench[data-stage=warn]{--tone:#a55b0e;--wash:#fff0d3;--wash2:#f7e7dd;--glow:#b0741523}
+#bench[data-stage=error]{--tone:#b83b38;--wash:#ffe4df;--wash2:#fae7ee;--glow:#ba41361c}
+#bench .modeToolbar{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:10px 12px;padding:12px 23px;border-bottom:1px solid var(--line);background:var(--bg);min-height:69px}
+#bench .modeToolbar :is(select,button,.checkline){min-height:44px;margin:0;font-size:14px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:6px 12px;line-height:1.45}
+#bench .modeToolbar .stationChoice{max-width:414px;min-width:0;flex:1 1 174px;background:var(--bg)}
+#bench .modeToolbar .stationChoice span:nth-child(2){min-width:0}
+#bench .modeToolbar select,#bench .modeToolbar .checkline{color:var(--ink);background:var(--paper)}
+#bench .modeToolbar .checkline{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:500}
+#bench .modeToolbar .checkline input{margin:0}
+#bench .modeToolbar button:hover{border-color:var(--tone);text-decoration:none;background:var(--paper)}
+#probeScope{flex:1 1 auto;max-width:415px;text-align:center;font-size:14px;color:var(--muted)}
+#bench #setupHeadline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bench #testDesc{margin:0}
+#bench #calInfo{margin:0;border-radius:0}
+#directoryState{margin-top:2px}
+#bench .attention{color:#a15d19}
+#bench #cost{color:var(--teal);background:var(--soft)}
+#bench[data-mode=full] #cost{color:#915116;background:#fef1dc}
+#bench #dialValue.longNumber{font-size:10.4cqw}
+#bench #dialUnit{min-height:21px}
+#bench #dialSource{max-width:100%}
+#bench .phaseSteps{min-height:32px;align-items:center}
+#bench .phaseSteps span{white-space:nowrap}
+#bench .dialColumn .srow{margin-top:13px}
+#bench .benchGrid{padding-block:19px 22px;min-height:486px}
+#resultPane{min-width:0;position:relative;z-index:1}
+#resultPane .dialMetrics{grid-template-columns:repeat(2,minmax(0,1fr));min-height:385px;align-content:center;align-items:stretch}
+#resultPane #speedMetrics{grid-template-rows:minmax(97px,auto) repeat(2,minmax(132px,auto))}
+#resultPane #speedMetrics.single{grid-template-rows:minmax(97px,auto) minmax(278px,auto)}
+#speedMetrics .dialCell,#probeMetrics .dialCell{display:flex;justify-content:center;flex-direction:column}
+#resultPane .single :is(.rup,.rdown,.dualResult){grid-column:1/-1}
+#resultPane .single :is(.rup,.rdown) b{font-size:36px}
+#resultPane .single canvas{height:100px;margin-top:21px}
+#resultPane .dialCell>p{line-height:1.55}
+#resultPane .packetTile{grid-column:1/-1;gap:7px}
+#probeMetrics .dialCell>label{margin:0}
+#probeMetrics .dialCell>b{font-size:22px;line-height:1.6}
+#probeMetrics .sampleRow{display:grid;grid-template-columns:minmax(58px,.78fr) minmax(95px,1fr) minmax(74px,1fr);gap:4px;align-items:center;font-size:13px;color:var(--muted)}
+#probeMetrics .sampleRow b{font-size:17px}
+#probeMetrics .sampleRow span:last-child{text-align:end}
+#probeMetrics .packetTile .row span{color:var(--teal)}
+#probeMetrics .packetTile .row .attention{color:#a15d19}
+#speedMetrics .stationValue{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;padding:12px 0;line-height:1.5}
+#speedMetrics .stationValue b{font-size:20px;color:#7741ca}
+#speedMetrics .stationValue+.stationValue{border-top:1px solid var(--line)}
+#bench .failCard{background:var(--bg);border-radius:15px;padding:25px 24px;border:1px solid var(--line);box-shadow:0 6px 25px var(--glow);display:grid;gap:10px}
+#bench .failCard h3{color:var(--tone);font-size:22px}
+#bench .failCard p{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+#bench .repair{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+#bench .repair button{border:1px solid var(--line);color:var(--teal);border-radius:10px;padding:8px 16px;font-size:14px;min-height:44px}
+#bench .repair button:hover{background:var(--soft)}
+#bench .speedWarning{font-size:13px;color:var(--tone);padding:12px 0 2px}
+.ugshell .fullFilter select{max-width:46%;min-height:44px}
+.stations button>span:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1050px){
+ #bench .modeToolbar{gap:8px;padding-inline:16px}
+ #bench .modeToolbar :is(select,button,.checkline){font-size:13px;padding-inline:9px}
+ #resultPane .single .dialCell b{font-size:25px}
+ #resultPane #speedMetrics.single{grid-template-rows:minmax(90px,auto) minmax(229px,auto)}
+ #resultPane #speedMetrics{grid-template-rows:minmax(90px,auto) repeat(2,minmax(107px,auto))}
+ #resultPane .dialMetrics{min-height:340px}
+ #bench .benchGrid{min-height:450px}
+ #probeMetrics .sampleRow b{font-size:15px}
+ #probeMetrics .dialCell>b{font-size:19px}
+}
+@media(max-width:850px){
+ #bench .modeToolbar{gap:7px;padding-inline:12px}
+ #bench .modeToolbar :is(button,.checkline,select){padding-inline:8px}
+ #bench .modeToolbar .stationChoice{flex-basis:148px}
+ #bench #fullOptions .checkline{font-size:12px}
+ #bench .phaseSteps{gap:8px}
+ #bench .phaseSteps span{padding-inline:1px}
+ #bench .benchGrid{min-height:412px}
+ #resultPane #speedMetrics.single{grid-template-rows:minmax(86px,auto) minmax(226px,auto)}
+ #resultPane .single canvas{height:78px}
+ #probeMetrics .dialCell>b{font-size:16px}
+ #probeMetrics .sampleRow{grid-template-columns:minmax(47px,.7fr) minmax(72px,1fr) minmax(62px,1fr);font-size:12px}
+ #probeMetrics .sampleRow b{font-size:14px}
+}
+@media(max-width:720px){
+ #bench .modeToolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;min-height:0;padding:10px 12px}
+ #bench .modeToolbar :is(select,button,.checkline){width:100%;font-size:13px;min-height:44px}
+ #bench .modeToolbar .stationChoice{max-width:none;grid-column:1/-1}
+ #bench #fullOptions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.82fr) minmax(0,.82fr)}
+ #bench #fullRoute{grid-column:1/3;grid-row:1}
+ #bench #fullOptions .checkline{grid-column:3/-1;grid-row:1}
+ #bench #selectFull{grid-column:1/-1;grid-row:2}
+ #bench #directoryRefresh{grid-column:1/3;grid-row:3}
+ #bench #directoryPing{grid-column:3/-1;grid-row:3}
+ #bench #probeScope{grid-column:1/-1;grid-row:2;display:flex;justify-content:center;align-items:center;min-height:44px;max-width:none;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+ #bench #aboutProbe{grid-column:1/-1}
+ #bench #compactNodes .selectorInline{grid-column:1/-1}
+ #bench #compactNodes .selectorInline select{width:100%;max-width:none;margin:0}
+ #bench .benchSetup{padding:11px 12px}
+ #bench #setupHeadline{align-items:flex-start;gap:8px}
+ #bench #setupHeadline p,#bench #setupHeadline .chip{font-size:12px}
+ #bench #setupHeadline .chip{padding:5px 7px}
+ #bench #dialSource{font-size:13px}
+ #bench #dialUse,#bench #testTime{font-size:12px}
+ #bench .phaseSteps{gap:12px}
+ #bench .phaseSteps span{font-size:12px}
+ #bench .benchGrid{min-height:0}
+}
+@media(max-width:675px){
+ #bench .benchGrid{padding-block:10px 15px}
+ #resultPane .dialMetrics{min-height:0;gap:8px}
+ #resultPane #speedMetrics,#resultPane #speedMetrics.single{grid-template-rows:minmax(72px,auto) minmax(115px,auto)}
+ #resultPane .single .dialCell b{font-size:20px}
+ #resultPane .single canvas{height:40px;margin-top:6px}
+ #bench .dialColumn .srow{margin-top:8px}
+ #probeMetrics .dialCell>b{font-size:17px}
+ #resultPane .packetTile{gap:6px}
+ #bench .failCard{padding:16px;gap:6px}
+ #bench .failCard h3{font-size:19px}
+ #bench .failCard p{font-size:13px}
+ #bench .repair button{flex:1 1 auto}
+ #bench .speedWarning{font-size:12px}
+ #bench .scopeLine{font-size:13px}
+ #speedMetrics .stationValue{padding:6px 0}
+ #speedMetrics .stationValue span{font-size:13px}
+ #speedMetrics .stationValue b{font-size:16px!important}
+}
+@media(max-width:380px){
+ #bench .modeToolbar{padding-inline:8px}
+ #bench .phaseSteps{gap:7px}
+ #bench .phaseSteps span{font-size:11.5px}
+ #bench .modeToolbar :is(button,select,.checkline){font-size:12px;padding-inline:5px}
+ #bench #dialLabel,#bench #dialUnit{margin-top:2px}
+ #bench #dialUnit{min-height:16px}
+ #resultPane .single .dialCell b{font-size:18px}
+ #resultPane #speedMetrics .dialCell label{letter-spacing:0;font-size:11.5px}
+ #resultPane #speedMetrics .dialCell small{font-size:11px;margin-left:2px}
+ #resultPane #speedMetrics .dialCell p{font-size:11.5px}
+ #resultPane .dialMetrics{gap:6px}
+ #probeMetrics .dialCell>b{font-size:15px}
+ #probeMetrics .sampleRow{font-size:11.5px}
+ #probeMetrics .sampleRow b{font-size:13px}
+}
+@media(prefers-color-scheme:dark){
+ #bench[data-stage=ready]{--tone:#c0d4e3;--wash:#223644;--wash2:#203744}
+ #bench[data-stage=error]{--tone:#ffb7ae;--wash:#522f37;--wash2:#353041}
+ #bench[data-stage=warn]{--tone:#ffcd90;--wash:#543e2d;--wash2:#382f2d}
+ #bench[data-mode=full] #cost{color:#ffcb8c;background:#452e1d}
+ #bench .attention,#probeMetrics .packetTile .row .attention{color:#ffc683}
+ #speedMetrics .stationValue b{color:#cdb8ff}
+ .ugshell .deviceActions [data-edit]{background:var(--soft)}
+}
+
+#bench #pingProgress{padding:0 0 5px}
+#resultPane #speedMetrics.plainSample{grid-template-rows:minmax(97px,auto) minmax(146px,auto) minmax(105px,auto)}
+#resultPane .singleFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:6px;grid-column:1/-1;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}
+#resultPane .singleFacts>div{display:grid;gap:5px;text-align:center}
+#resultPane .singleFacts>div+div{border-left:1px solid var(--line)}
+#resultPane .singleFacts b{font-size:15px;letter-spacing:-.02em}
+#resultPane .singleFacts small{font-size:12px}
+#bench .phaseSteps .on{font-weight:650}
+#bench .dialCenter #dialLabel{max-width:68%;text-align:center}
+#bench[data-stage=error] #dialValue,#bench[data-stage=warn] #dialLabel{color:var(--tone)}
+@media(max-width:1050px){
+ #resultPane #speedMetrics.plainSample{grid-template-rows:minmax(90px,auto) minmax(116px,auto) minmax(90px,auto)}
+ #resultPane .singleFacts{padding:9px 5px;gap:2px}
+ #resultPane .singleFacts b{font-size:13px}
+}
+@media(max-width:675px){
+ #resultPane #speedMetrics.plainSample{grid-template-rows:minmax(72px,auto) minmax(90px,auto) minmax(72px,auto)}
+ #resultPane .singleFacts{border-radius:11px}
+ #resultPane .singleFacts b{font-size:12px}
+ #resultPane .singleFacts small{font-size:11px}
+}
+

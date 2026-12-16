@@ -33,6 +33,10 @@ def main():
     for what in ('days','hours','pc','events','tests','month'):
         z=rpc('history',tab=what,date=C.day(time.time()),period=snap['months'][0]);print(what,len(z))
     device=next(h for h in snap['devices'] if C.valid_mac(h['mac']))
+    for span in (600,3600,21600,86400,259200,604800):
+        group=rpc('history',tab='window',span=span)
+        assert group['end']-group['begin']==span and isinstance(group['rows'],list)
+    assert isinstance(rpc('history',tab='deviceDaily',mac=device['mac'],days=365),list)
     assert rpc('pass',mac=device['mac'],minutes=15)
     assert rpc('device',mac=device['mac'],name='设备',daily=12,exempt=1,cap=2000)
     assert rpc('config',hour=9)

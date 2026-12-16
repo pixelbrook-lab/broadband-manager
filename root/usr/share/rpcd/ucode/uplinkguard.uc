@@ -26,7 +26,7 @@ const methods = {
     history: { args:{body:''}, call: function(req){ return request('history',req.args.body); } },
     control: { args:{action:'',body:''}, call: function(req) {
         let name=req.args.action;
-        if (index(['config','pass','release','device','test','cancel','pair','unpair-pending','forget','baseline','sqm-start','sqm-confirm','sqm-cancel'], name) < 0)
+        if (index(['config','pass','release','device','test','cancel','pair','unpair-pending','forget','baseline','sqm-start','sqm-confirm','sqm-cancel','directory'], name) < 0)
             return {ok:false,error:'操作无效'};
         return request(name,req.args.body);
     } }

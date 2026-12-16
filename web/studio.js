@@ -50,13 +50,13 @@ function stationChooser(side){
 }
 function quickDialog(){
  modal('只测上行',blank('由软路由本机发起，不测试下载，数据量计入公网用量。')+
-  '<label class="lab">上传站<select id="quickHost">'+nodeOptions('duke')+'</select></label>'+
+  '<label class="lab">上传站<select id="quickHost">'+nodeOptions($('upNode').value||preference)+'</select></label>'+
   '<label class="lab">检测方式<select id="quickProfile"><option value="normal">自适应短测 · 低于 29 MiB</option><option value="micro">微量预检 · 256 KiB</option><option value="compare">双站对比 · 共 1 MiB</option></select></label>'+
   '<label class="lab" id="quickSecondBox" hidden>对照站<select id="quickSecond"></select></label><div class="tip" id="quickAdvice"></div>','确认测速',async()=>{
     if(off()||D.trial)throw new Error('当前状态已变化，请刷新后重试');
     const profile=$('quickProfile').value,upload=$('quickHost').value,second=profile==='compare'?$('quickSecond').value:'';
     await control('test',{kind:'small',direction:'up',mirror:'auto',profile,upload,second,confirm_region:upload!=='duke'||!!second,confirm:true},'上行检测已启动');
-    direction='up';testKind=1;uploadOptions();$('upNode').value=upload;$('profile').value=profile;uploadOptions();if(second)$('secondNode').value=second;
+    direction='up';testKind=1;preference=upload;uploadOptions();$('upNode').value=upload;$('profile').value=profile;uploadOptions();if(second)$('secondNode').value=second;
     page('test')
   });
  const redraw=()=>{
@@ -86,7 +86,7 @@ function gauge(speed,scale,stage){
  const {c,w,h}=canvas;
  const cx=w/2,cy=h*.535,r=Math.min(w*.408,h*.45),from=.77*Math.PI,span=1.46*Math.PI;
  const fraction=Math.min(1,Math.max(0,speed/scale)),end=from+fraction*span;
- const dark=nightUI(),mainColor=stage==='up'?(dark?'#c2aaff':'#744adc'):stage==='down'?(dark?'#49cefc':'#0085c7'):(dark?'#57e5c7':'#0b8478');
+ const dark=nightUI(),mainColor=stage==='error'?(dark?'#ffa79d':'#c03f39'):stage==='warn'?(dark?'#ffcc8b':'#ab5d0a'):stage==='ready'?(dark?'#adc8d8':'#597488'):stage==='up'?(dark?'#c2aaff':'#744adc'):stage==='down'?(dark?'#49cefc':'#0085c7'):(dark?'#57e5c7':'#0b8478');
  const ink=dark?'#bbd3df':'#526e82',line=dark?'#567384':'#b6cbd6';
  c.lineCap='round';
  const stroke=(radius,a,b,width,color)=>{c.beginPath();c.arc(cx,cy,radius,a,b);c.lineWidth=width;c.strokeStyle=color;c.stroke()};
@@ -141,53 +141,6 @@ function spark(id,list,side){
  const gradient=c.createLinearGradient(0,0,0,h);
  gradient.addColorStop(0,up?'rgba(152,93,241,.28)':'rgba(25,153,228,.29)');gradient.addColorStop(1,'rgba(64,172,240,0)');
  c.fillStyle=gradient;c.fill(b);c.lineJoin='round';c.lineWidth=2;c.strokeStyle=color;c.stroke(a)
-}
-function relevant(){
- if(!D)return null;
- if(D.testing)return D.testing;
- const all=(records.length?records:D.last);
- return all.find(t=>t.kind===kinds[testKind]&&(testKind!==1||
-   (direction==='up'?(t.up!=null||t.direction==='up'):direction==='down'?(t.down!=null||t.direction==='down'):t.direction==='both'||!t.direction)))||
-   (testKind===1&&direction==='up'?D.last_upload:null)
-}
-function renderMeter(){
- if(!D||tab!=='test')return;
- const r=relevant(),pending=D.testing;
- const m=pending&&liveMeter?.started===pending.started?Object.assign({},pending,liveMeter):r;
- const running=!!pending,mode=m?.kind,trace=m?.trace||{};
- if(running&&mode==='latency')text('pingProgress',m.phase+' · 延迟为 TCP 建连耗时');
-
- let side=running?(m?.side||'probe'):m?.up!=null?'up':m?.down!=null?'down':'probe';
- if(!m&&testKind===1)side=direction==='down'?'down':'up';
- let speed=(running?m?.rate:side==='probe'?m?.idle?.mean:m?.[side])??null;
- let scale=side==='probe'?200:side==='up'?D.cfg.plan_up:D.cfg.plan_down;
- if(speed!=null&&speed>scale)scale=[10,20,50,100,200,500,1000,2500,5000,10000].find(n=>n>=speed)||Math.ceil(speed/100)*100;
- if(!(scale>0))scale=100;
- $('bench').dataset.stage=side;
- for(const [s,k] of [['probe','Ping'],['down','Down'],['up','Up']])$('phase'+k).classList.toggle('on',s===side);
- const number=v=>v==null?'—':String(+(+v).toFixed(v<10?3:v<100?2:1));
- txtMeter('dialValue',number(speed));$('dialValue').style.fontSize=number(speed).length>6?'2.1em':'';
- txtMeter('dialUnit',side==='probe'?'ms':'Mbps');
- txtMeter('dialAlt',speed==null?'':side==='probe'?'公网延迟':'约 '+fmt(speed/8)+' MB/s');
- txtMeter('dialLabel',running?(m?.phase||'准备中'):!r?'准备就绪':r.state==='cancelled'?'已停止':r.state==='failed'?'未完成':side==='up'?'上次上传':side==='down'?'上次下载':'最近体检');
- txtMeter('dialSource',running?(mode==='latency'?'TCP 建连测试':join([m.down_name||'',m.up_name||''])||'正在连接所选站点'):r?join([ts(r.started),r.server||perfName(r)]):'选择下方选项后开始');
- const amount=running&&m?.expected?'传输进度约 '+size(m.transferred)+' / '+size(m.expected):r?join([r.down_bytes?'下载 '+size(r.down_bytes):'',r.up_bytes?'确认上传 '+size(r.confirmed_bytes||r.up_bytes):'']):'';
- txtMeter('dialUse',amount||(running?'等待返回数据':'按方向分别显示实测结果'));
- const avg=m?.idle?.mean??(mode==='probe'?m?.probes?.find(p=>p.size===56&&p.target==='国内 IPv4')?.mean:null);
- const jitter=m?.idle?.jitter??(mode==='probe'?m?.probes?.find(p=>p.size===56&&p.target==='国内 IPv4')?.jitter:null);
- if(!running&&side==='probe'&&avg!=null){speed=avg;txtMeter('dialValue',number(avg));txtMeter('dialAlt','公网延迟')}
- txtMeter('meterPing',number(avg));txtMeter('meterJitter',number(jitter));
- for(const [k,n] of [['down','Down'],['up','Up']]){
-   const active=running&&k===side;
-   const value=active?(m.rate??m[k]):m?.[k];
-   $('cell'+n).classList.toggle('current',active);
-   txtMeter('meter'+n,number(value));
-   const series=trace[k]||[];
-   txtMeter('tag'+n,active?'阶段估算':value==null?'':r?.state==='cancelled'?'已停止':'实测');
-   txtMeter('convert'+n,value!=null?'约 '+fmt(value/8)+' MB/s':running?'等待结果':((k==='up'&&r?.direction==='down')||(k==='down'&&r?.direction==='up'))?'未测试':'未取得样本');
-   spark('line'+n,series,k)
- }
- updateDial(speed,scale,side);
 }
 function txtMeter(id,value){if($(id).textContent!==String(value))text(id,value)}
 function syncMeter(){

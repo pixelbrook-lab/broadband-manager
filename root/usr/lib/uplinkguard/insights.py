@@ -43,7 +43,12 @@ def station(t):
     return str(t.get('up_name') or (t.get('server','') if t.get('kind')=='full' else '昆山杜克大学'))[:90]
 
 def healthkey(t,cfg):
-    return [t.get('kind'),station(t),t.get('profile','legacy'),(t.get('limits') or {}).get('upload'),cfg['plan_up']]
+    key=[t.get('kind'),station(t),t.get('profile','legacy'),(t.get('limits') or {}).get('upload'),cfg['plan_up']]
+    if t.get('kind')=='full':
+        key.extend([t.get('source','legacy'),t.get('actual_node'),t.get('node')])
+    elif t.get('kind')=='small' and t.get('direction')!='up':
+        key.extend([t.get('direction','legacy'),t.get('mirror')])
+    return key
 
 def choose_baseline(records,cfg,starts):
     ensure(type(starts)==list and 3<=len(starts)<=12 and all(type(i)==int for i in starts) and len(starts)==len(set(starts)),'请选择 3 至 12 次独立健康记录')

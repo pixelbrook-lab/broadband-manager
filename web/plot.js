@@ -51,10 +51,10 @@ function fillTrend(t,error){
  const hint=loaded?join([live?'约 5 秒采样':t.step+' 分钟均值',partial?'覆盖 '+progressText(t.seconds)+'，空白无记录':'',
   measured&&t.peakAt?('峰值 '+ts(t.peakAt).slice(seconds>86400?0:-8)):'',
   !live&&measured&&t.peakMinutes<t.covered*.96?'部分时段有秒级峰值':'']):'';
- text('coverageNote',hint);
+ text('coverageNote',hint);show('inspectPeak',!!(loaded&&t.peakAt));
  $('graph').tabIndex=loaded?0:-1;
  $('graph').setAttribute('role',loaded?'slider':'group');
- $('graph').setAttribute('aria-label',loaded?rangeLabel()+'上行曲线，方向键可选中各时段':'等待用量记录');
+ $('graph').setAttribute('aria-label',loaded?rangeLabel()+'上行曲线，方向键选择，按回车查设备':'等待用量记录');
  for(const a of ['aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext'])$('graph').removeAttribute(a);
  if(loaded){$('graph').setAttribute('aria-valuemin','1');$('graph').setAttribute('aria-valuemax',points.length)}
  if(active>=points.length)active=-1;
@@ -64,7 +64,7 @@ async function setRange(n){
  if(!D||!spans.includes(n))return;
  const changed=n!==seconds;
  seconds=n;mark('range5','range',seconds);
- if(changed){active=-1;trendRequest++;trendBusy='';trendKey=''}
+ if(changed){active=-1;trendRequest++;trendBusy='';trendKey='';showRank();showBudget()}
  if(n===600){fillTrend(liveTrend());return}
  const key=n+'-'+Math.floor(D.now/30);
  if(trendKey===key||trendBusy===key)return;
@@ -162,7 +162,7 @@ function focusAt(e){
 $('graph').onpointerdown=focusAt;$('graph').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)focusAt(e)};
 $('graph').onpointerleave=()=>{active=-1;plot()};$('graph').onblur=()=>{active=-1;plot()};
 $('graph').onkeydown=e=>{if(!points.length)return;const at=active<0?points.length-1:active,m={ArrowLeft:at-1,ArrowRight:at+1,Home:0,End:points.length-1};
-if(e.key==='Escape'){active=-1;plot();return}if(m[e.key]==null)return;e.preventDefault();active=Math.min(points.length-1,Math.max(0,m[e.key]));plot()};
+if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPoint(at);return}if(e.key==='Escape'){active=-1;plot();return}if(m[e.key]==null)return;e.preventDefault();active=Math.min(points.length-1,Math.max(0,m[e.key]));plot()};
 $('peakToggle').onclick=()=>{showPeaks=!showPeaks;$('peakToggle').setAttribute('aria-pressed',String(showPeaks));plot()};
 new ResizeObserver(plot).observe($('graph'));
 

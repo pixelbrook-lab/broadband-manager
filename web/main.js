@@ -153,31 +153,19 @@ return view.extend({
  __PLOT__
  __INTEGRATIONS__
  __STUDIO__
- function deviceList(){
-   const by=$('devSort').value,devices=D.devices.slice().sort((a,b)=>b[by]-a[by]);
-   const canEdit=r=>/^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/.test(r.mac);
-   const key=JSON.stringify(devices.map(a=>[a.mac,a.tx,a.rx,a.day,a.day_rx,a.recent,a.until,a.pref,a.ip,a.name,a.warn,a.mac===D.plan.mac,by]));
-   if($('deviceRows')._key===key)return;
-   $('deviceRows')._key=key;
-   html('deviceRows',devices.map((r,i)=>{
-     const info=join([r.mac===D.plan.mac?'单机保护中':'',r.until>D.now?'放行至 '+ts(r.until).slice(-8):'',r.pref.exempt?'免单机限制':'',r.warn?'已超设备参考值':'']);
-     return '<div class="item"><div><b>'+esc(r.name)+'</b><small>'+esc(r.ip||r.mac)+'</small><small class="notice">'+esc(info)+'</small></div><div><small>本月上传 / 下载</small><span>'+size(r.tx)+' / '+size(r.rx)+'</span></div><div><small>近 24 整点上传 / 下载</small><span>'+size(r.day)+' / '+size(r.day_rx)+'</span><small>近 5 分钟上传 '+size(r.recent)+'</small><span>'+'</span></div>'+(canEdit(r)?'<div class="deviceActions"><button class="textbtn" data-edit="'+i+'">设置与放行</button><button class="textbtn" data-details="'+i+'">查看历史</button></div>':'<small>仅显示</small>')+'</div>'
-   }).join('')||blank('暂时没有设备统计。'));
-   $('deviceRows').querySelectorAll('button[data-details]').forEach(b=>b.onclick=()=>deviceHistory(devices[+b.dataset.details]));
-   $('deviceRows').querySelectorAll('button[data-edit]').forEach(b=>b.onclick=()=>editDevice(devices[+b.dataset.edit]))
- }
- $('devSort').onchange=deviceList;
+ __LINKAGE__
+ __MODES__
  function editDevice(r){
     const p=r.pref||{};
     modal('设备设置',blank(join([r.name,r.ip,r.mac]))+
         '<label class="lab">设备备注<input id="nickname" maxlength="30" type="text" value="'+esc(p.name||'')+'"></label>'+
         '<label class="lab">设备提醒线（GB）<input id="dailyLimit" type="number" min="0" max="1000" value="'+(p.daily||0)+'"></label>'+
-        '<label class="lab">保护时单机最高 Mbps<input id="cap" type="number" min="0" step=".5" value="'+((p.cap||0)/1000)+'"></label>'+
+        '<label class="lab">保护时单机最高 Mbps<input id="deviceCap" type="number" min="0" step=".5" value="'+((p.cap||0)/1000)+'"></label>'+
         '<p class="small">0 表示不另设上限或不提醒。设备用量按最近 24 个整点时段估算。</p>'+
         '<label class="checkline"><input id="exempt" type="checkbox" '+(p.exempt?'checked':'')+'>免单机限制，保留公共保护</label>'+
         '<label class="lab">临时放行<select id="mins"><option value="-1">维持当前状态</option><option value="0">取消放行</option><option value="15">15 分钟</option><option value="30">30 分钟</option><option value="60">1 小时</option></select></label>'+
         '<p class="small">放行只撤销针对这台设备的单独限速。所有上传继续计入公网总量。</p>','保存',async()=>{
-            const patch={mac:r.mac,name:$('nickname').value,daily:+$('dailyLimit').value,cap:Math.round(1000*+$('cap').value),exempt:+$('exempt').checked};
+            const patch={mac:r.mac,name:$('nickname').value,daily:+$('dailyLimit').value,cap:Math.round(1000*+$('deviceCap').value),exempt:+$('exempt').checked};
             const mins=+$('mins').value;
             await control('device',patch,'设备设置已保存');
             if(mins>=0)await control('pass',{mac:r.mac,minutes:mins},mins?'已开始临时放行':'放行已取消');
@@ -228,8 +216,8 @@ return view.extend({
    '比较不同镜像时，选「只测下载」就能省去上传测试。',
    '使用路由器上已装的 Ookla Speedtest CLI。完整测试可能产生数 GB 流量。使用自动选点时可能连接境外服务器。测试会向 Ookla 及节点发送必要的网络测试数据。'];
  function tests(i){
-    testKind=+i;mark('testModes','t',i);text('testTitle',labels[i]);text('cost',['少量探测','限定载荷','大流量'][i]);
-    text('testDesc',desc[i]);show('testDesc',true);show('smallOptions',+i===1);show('fullOptions',+i===2);if(+i!==2)$('cal').checked=false;
+    testKind=+i;mark('testModes','t',i);
+    if(+i!==2)$('cal').checked=false;
     if(D)drawTest()
  }
  let direction='up',catalog='',records=[],recentMarkup='',countTimer,coolEnd=0,lastEnded=0;
@@ -242,8 +230,8 @@ return view.extend({
     else if(ended)coolEnd=Math.min(until,coolEnd);
     const rest=D.testing?0:Math.max(0,Math.ceil((coolEnd-now)/1000));
     $('latencyQuick').disabled=stale||!!D.trial||!!D.testing||rest>0;
-   $('run').disabled=stale||!!D.trial||!D.online||!!D.testing||rest>0||(testKind===1&&!(D.mirrors||[]).length);
-    text('testTime',D.testing?'可主动停止':rest?rest+' 秒后可再测':'两次测试间隔 15 秒');
+   $('run').disabled=stale||!!D.trial||!D.online||!!D.testing||rest>0||(testKind===2&&(!currentStation()||!!D.directory?.loading||D.directory?.installed===false))||(testKind===1&&((direction!=='up'&&!D.mirrors?.length)||(direction!=='down'&&!D.uploads?.length)));
+    text('testTime',D.testing?'可主动停止':rest?rest+' 秒后可再测':testKind===2?'完整测速可能消耗数 GB 流量':'两次测试间隔 15 秒');
     if(rest>0)countTimer=setTimeout(countDown,1000)
  }
  function showRecent(){
@@ -330,11 +318,12 @@ return view.extend({
      if(r.probes)body+='<table><thead><tr><th>目标 · 字节</th><th>回包</th><th>平均延迟</th></tr></thead><tbody>'+r.probes.map(q=>'<tr><td>'+esc(q.target)+' · '+q.size+'</td><td>'+q.received+'/'+q.sent+'</td><td>'+(q.mean==null?'无回包':q.mean+' ms')+'</td></tr>').join('')+'</tbody></table>';
      if(r.probes&&r.probes.some(q=>q.received<q.sent))body+='<div class="tip caution">存在丢包或节点不响应，建议换时段复测并结合真实上传判断。</div>';
    }else{
+     if(r.kind==='full')body+=blank(join([routeLabel(r.source),r.node?'指定 '+r.node:'自动选择','实连 '+(r.actual_node||'未确认'),durationText(r)]));
      if(r.server)body+=blank(r.server);body+=sampleDetails(r);
-     body+='<div class="kpis">'+infoPair('下载',r.down!=null?r.down+' Mbps':r.direction==='up'?'未测试':'未取得')+infoPair('上传',r.up!=null?r.up+' Mbps':r.direction==='down'?'未测试':'未取得')+infoPair(r.kind==='small'?'公网空闲延迟':'空闲延迟',r.idle&&r.idle.mean!=null?r.idle.mean+' ms':'—')+infoPair('抖动',r.idle&&r.idle.jitter!=null?r.idle.jitter+' ms':'—')+'</div>';
+     body+='<div class="kpis">'+infoPair('下载',r.down!=null?r.down+' Mbps':r.direction==='up'?'未测试':'未取得')+infoPair('上传',r.up!=null?r.up+' Mbps':r.direction==='down'?'未测试':'未取得')+infoPair(r.kind==='small'?'公网 IPv4 延迟':'节点延迟',r.idle&&r.idle.mean!=null?r.idle.mean+' ms':'—')+infoPair('抖动',r.idle&&r.idle.jitter!=null?r.idle.jitter+' ms':'—')+'</div>';
      if(r.up_latency!=null||r.down_latency!=null)body+=blank('负载延迟 · 下载 '+(r.down_latency??'—')+' ms，上传 '+(r.up_latency??'—')+' ms');
      if(r.loss!=null)body+=blank('节点丢包率 '+Number(r.loss).toFixed(2)+'%');
-     if(r.changed)body+='<div class="tip caution">测试中保护档位发生变化，此次结果不用于校准。</div>';
+     if(r.changed&&!r.station_mismatch)body+='<div class="tip caution">测试中保护档位发生变化，此次结果不用于校准。</div>';
      if(r.calibration)body+=blank('本次为临时下载校准，实际恢复状态以首页的 SQM 上限为准。');
      if(r.limits)body+='<p class="small">测试时 SQM 下载 '+rate(r.limits.download)+'，上传 '+rate(r.limits.upload)+'</p>'
    }
@@ -342,17 +331,19 @@ return view.extend({
    return body+'<p class="small spaced-sm">期间全家公网 ↑ '+size(r.wan_tx)+'　↓ '+size(r.wan_rx)+'<br>路由器最高单核 '+(r.peak||0)+'% · 路由器本地 TCP 重传增加 '+(r.retrans||0)+' 段</p>'
  }
  function drawTest(){
-   text('testTag',D.testing?'测试中':D.online?'宽带已连接':'宽带未连接');
+   restoreModes();followJob();
+   text('testTag',stale?'状态待更新':D.testing?'测试中':D.online?'宽带已连接':'宽带未连接');
    const h=D.hardware,cal=$('cal').checked&&testKind===2;
    show('run',!D.testing);show('cancel',!!D.testing);
    show('calInfo',cal);
-   show('setupHeadline',testKind!==1);show('compactNodes',testKind===1);if(testKind===1)drawSmall();
-   conciseNodes();
+   modeTools();
    text('calInfo','本次将下载上限从 '+rate(h.download)+' 临时调到 '+Math.min(2500,D.cfg.plan_down*1.1).toFixed(0)+' Mbps，结束后自动恢复。不会解除上传限制。');
    html('run',symbol('speed')+(cal?'确认校准':testKind===1?'开始'+({both:'双向测速',down:'下载测速',up:'上传测速'})[direction]:'开始'+labels[testKind]));
    countDown();showRecent();renderMeter();syncMeter();
    const last=relevant();
-   html('result',(D.testing||!last?'':'<p class="eyebrow">最近相关测试</p>')+displayTest(last));
+   const old=testKind===2&&currentStation()&&!last&&recentRecords().find(t=>t.kind==='full'&&t.node===currentStation().id&&!t.source&&t.state==='failed');
+   html('result',old?'<p class="eyebrow">旧版记录 · 接口绑定方式已更换</p>'+displayTest(old):
+     last?(D.testing?'':'<p class="eyebrow">同条件记录</p>')+displayTest(last):blank('当前条件暂无记录。可在下方查看全部测速历史。'));
    html('upgrade',[
     '当前套餐记录为 '+D.cfg.plan_down+'M 下行、'+D.cfg.plan_up+'M 上行。套餐改变后先到保护设置中更新。',
     '宽带侧 '+link(h.wan)+'，局域网最快 '+link(Math.max(0,...h.lan.map(x=>x[1]||0)))+'。网口协商速度不能替代实际测速。',
@@ -366,7 +357,7 @@ return view.extend({
  $('run').onclick=()=>{
     const i=testKind,cal=i===2&&$('cal').checked;
     const body={kind:kinds[i],node:i===2?+$('node').value:0,calibration:cal,confirm_calibration:cal,confirm:true};
-    if(!i){control('test',body,'开始体检').catch(()=>{});return}
+    if(!i){Object.assign(body,{family:$('family').value,depth:$('depth').value});control('test',body,'开始体检').catch(()=>{});return}
     if(i===1){
        const plan=smallPlan();
        body.mirror=plan.key;body.direction=direction;
@@ -375,12 +366,12 @@ return view.extend({
        const descText=routes.map(blank).join('')+(body.confirm_region?blank(regionInfo([plan.upload,plan.second])):'')+'<div class="tip">'+esc(plan.budget)+'</div>'+blank('短时测速包含建连时间，结果会受节点和线路影响。流量照常计入全家用量。');
        modal('确认'+dirLabels[direction]+'？',descText,'开始测速',()=>control('test',body,'测速已启动'));return
     }
-    modal(cal?'确认临时提高下载上限？':'确认测速？',blank(desc[i])+(cal?'<div class="tip caution">'+esc($('calInfo').textContent)+'</div>':'')+blank('可能短暂影响其他人的网络体验，产生的流量照常统计。'),'开始',()=>control('test',body,'测速已启动'))
+    confirmFull(body,cal)
  };
  $('cancel').onclick=()=>control('cancel',{},'正在停止').catch(()=>{});
  function historyTitle(r){
     const label=perfName(r);
-    const site=r.down_name||(r.direction==='up'?r.up_name:'');
+    const site=r.kind==='full'?join([r.actual_node||r.node||'自动',routeLabel(r.source)]):r.down_name||(r.direction==='up'?r.up_name:'');
     const numbers=join([r.down!=null?'↓ '+r.down+' Mbps':'',r.up!=null?'↑ '+r.up+' Mbps':'']);
     const state={ok:numbers?'':'完成',failed:'未完成',partial:'部分完成',cancelled:'已停止'};
     return '<span>'+esc(join([ts(r.started),label,site]))+'</span><span>'+esc(join([numbers,state[r.state]]))+'</span>'
@@ -450,7 +441,7 @@ return view.extend({
       const t=performance.now();
       if(!D||state.now!==D.now||!lastProgress)lastProgress=t;
       stale=t-lastProgress>20000;lastRead=t;
-      D=state;
+      D=state;restoreModes();
       const notes=[D.problem,D.deviceError,!D.watchdog?'保护看门狗尚未就绪':'',stale?'数据可能延迟，请核对电脑和路由器时钟':'',D.coverage[2]<1400?'记录还未覆盖完整 24 小时，未记录部分不会被估算。':''];
       text('alert',join(notes));show('alert',!!notes.some(Boolean));text('topState',stale?'数据延迟':D.online?'宽带在线':'离线');
       text('version','宽带管家 '+D.version+' · 记录起点 '+ts(D.origin)+' · 空闲空间 '+size(D.system.free));

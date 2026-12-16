@@ -23,15 +23,23 @@ class Meter:
     def phase(self,text):
         with self.lock:
             self.label=text
+            self.values.pop('fraction',None)
             self.side='down' if text.startswith('下载') else 'up' if text.startswith(('上传','对比上传')) else 'probe'
             self.streams={};self.begin=time.monotonic();self.latest=0;self.current=None
     def metrics(self,values):
         with self.lock:
-            for k in ('idle','down','up','down_bytes','up_bytes','loss','warmup_bytes','server','down_name','up_name','samples','node_times'):
+            for k in ('idle','down','up','down_bytes','up_bytes','loss','warmup_bytes','server','down_name','up_name','samples','node_times','actual_node','dns_ok','dns_ms','probes'):
                 if k in values:self.values[k]=values[k]
             for side in ('up','down'):
                 if side in values and values[side] is not None:
                     self.traces[side].append(round(values[side],3));self.current=values[side]
+    def progress(self,side,rate,nbytes,percent):
+        with self.lock:
+            if side not in self.traces:return
+            self.current=round(rate,3)
+            self.traces[side].append(self.current)
+            if nbytes is not None:self.values[side+'_bytes']=int(nbytes)
+            self.values['fraction']=min(1,percent) if percent is not None else None
     def result(self):
         with self.lock:return {k:list(v) for k,v in self.traces.items() if v}
     def sample(self):

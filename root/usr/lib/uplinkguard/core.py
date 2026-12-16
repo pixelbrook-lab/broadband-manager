@@ -3,7 +3,9 @@ import hashlib,collections, contextlib, datetime as dt, ipaddress, json, math, o
 import sqlite3, subprocess, tempfile, time
 from pathlib import Path
 
-VERSION='2.1.0-2'
+import accounting
+
+VERSION='2.2.0-1'
 RUN=Path('/tmp/uplinkguard')
 DATA=Path('/etc/uplinkguard')
 def interface(name,default):
@@ -121,6 +123,7 @@ class Usage:
         CREATE TABLE IF NOT EXISTS info(k TEXT PRIMARY KEY,v TEXT);
         CREATE TABLE IF NOT EXISTS tests(ts INTEGER PRIMARY KEY,body TEXT);
         """)
+        self.rollup=accounting.Rollup(self.db)
         self.peaks={}
         self.buf=collections.defaultdict(lambda:[0,0,0]);self.hostbuf=collections.defaultdict(lambda:[0,0])
         self.recent={a[0]:a[1] for a in self.db.execute('select m,tx from traffic where m>=?',(int(time.time())//60-10100,))}
@@ -174,13 +177,15 @@ class Usage:
                 for table,col,k in (('traffic','m',m),('hourly','h',m//60),('daily','d',day(m*60))):
                     self.db.execute('INSERT INTO '+table+' VALUES(?,?,?,?) ON CONFLICT('+col+') DO UPDATE SET tx=tx+excluded.tx,rx=rx+excluded.rx,seconds=seconds+excluded.seconds',(k,tx,rx,s))
             self.db.executemany('INSERT INTO devices VALUES(?,?,?,?) ON CONFLICT(h,mac) DO UPDATE SET tx=tx+excluded.tx,rx=rx+excluded.rx',[(h,k,*v) for (h,k),v in self.hostbuf.items()])
+            self.rollup.write(self.hostbuf)
             self.put('checkpoint',self.last);self.put('origin',self.origin)
             for k,v in (extra or {}).items():self.put(k,v)
             if ts-self.prune>=3600:
                 for table,col,cut in [('uplink_peaks','m',int(ts)//60-30*1440),('traffic','m',int(ts)//60-30*1440),('hourly','h',int(ts)//3600-180*24),('devices','h',int(ts)//3600-180*24),('daily','d',day(ts-366*86400)),('events','ts',ts-366*86400),('tests','ts',ts-366*86400)]:
                     self.db.execute('delete from '+table+' where '+col+'<?',(cut,))
+                self.rollup.prune(ts)
                 self.prune=ts
-        self.peaks.clear();self.buf.clear();self.hostbuf.clear();self.last_flush=ts
+        self.rollup.clear();self.peaks.clear();self.buf.clear();self.hostbuf.clear();self.last_flush=ts
         self.recent={k:v for k,v in self.recent.items() if k>=int(ts)//60-10100}
         self.minutes=set(self.recent)
     def graph(self,ts):
@@ -358,6 +363,7 @@ class Devices:
                     if day(ts)[:7]!=day(self.last)[:7]:a=b=0
                     delta[k]=(max(0,tx-a),max(0,rx-b))
                     if self.db and any(delta[k]):self.db.device(ts,k,*delta[k])
+            if self.db:self.db.rollup.sample(ts,dtsec,delta)
             self.activity.append((ts,dtsec,delta))
         self.prev=cur;self.last=ts;self.current=snap
         while self.activity and ts-self.activity[0][0]>=300:self.activity.popleft()
@@ -381,7 +387,7 @@ class Devices:
         items=[]
         for k,r in self.current.items():
             recent=self.shares.get(k,0)
-            items.append(dict(r,recent=recent,rate=round(8*recent/max(1,seconds)/1e6,3),day=acc.get(k,[0,0])[0],day_rx=acc.get(k,[0,0])[1]))
+            items.append(dict(r,recent=recent,recent_rx=sum(a.get(k,(0,0))[1] for _,_,a in self.activity),rate=round(8*recent/max(1,seconds)/1e6,3),day=acc.get(k,[0,0])[0],day_rx=acc.get(k,[0,0])[1]))
         return sorted(items,key=lambda a:-a['tx'])[:80]
 
 def sanitize_pc(data):
