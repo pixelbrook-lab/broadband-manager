@@ -1,0 +1,129 @@
+<div class="ugshell">
+@@NAV@@
+<main class="wrap">
+<div id="alert" class="tip caution" role="alert" hidden></div>
+<div id="toast" class="tip" role="status" hidden></div>
+<div class="tip caution" id="trialBox" hidden><div class="row"><b id="trialText"></b><div class="cluster"><button class="action secondary" id="revert">立即恢复</button><button class="action" id="persist">确认保存</button></div></div><p id="trialHelp"></p></div>
+<section id="home" class="mm"><div class="timeRow"><span class="key sub"><span data-icon="eye" class="key"></span><b id="stamp">等待状态</b><span class="sep">/</span><span id="origin"></span></span><small><span id="currentDown"></span></small></div>
+<div id="healthMessage" class="notice" role="status" hidden></div>
+<div class="top">
+<article class="hero" aria-labelledby="current">
+<div class="row"><h2 class="key" id="current" data-icon="upload">全家上行占用</h2><div id="range5" class="seg" role="group" aria-label="曲线范围"><button data-range="60">1 分</button><button data-range="300">5 分</button><button data-range="600">10 分</button></div></div>
+<div class="metric"><strong class="num score" id="rate">—</strong><span class="unit">Mbps</span><small class="alt" id="altUnit"></small></div>
+<figure class="graph" id="graph" role="slider" tabindex="0" aria-label="上行速率，方向键逐个查看采样点"><canvas id="plot" aria-hidden="true"></canvas><div id="tip" class="tooltip" hidden></div><p class="empty" id="gap" hidden>未取得新的采样，请先检查采集服务。</p></figure>
+<div class="stat"><span><small id="avgLabel">5 分钟平均</small><b id="avg" class="num"></b></span><span><small>区间峰值</small><b class="num" id="peak"></b></span><span><small>动态保护</small><b id="guard5">—</b></span></div>
+</article>
+<aside aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">上次上行实测</h2><span id="upStatus" class="badge caution">待检测</span></div>
+<div><div class="metric measured"><strong id="measured" class="score num">—</strong><span class="unit">Mbps</span></div><p class="sub" id="measuredInfo">尚无上传测试</p></div>
+<p class="reason"><b id="assessment"></b><span id="evidence"></span></p>
+<div class="op"><button class="action" id="quick" data-icon="speed" >测一次上行</button><button class="secondary" id="seeUploads">查看记录</button></div>
+</aside></div>
+<section class="strip" id="policyStrip" aria-label="本机上行限制"><div class="block"><small>基础上传上限</small><strong id="cap" class="num">—</strong></div><div class="block"><small>近 24 小时上传</small><strong id="today" class="num"></strong></div><div class="block"><small id="what">近 5 分钟设备占比</small><strong id="who"></strong></div><button class="link" data-page="rules" data-icon="sliders">看规则</button></section>
+<div class="lower">
+<article><div class="row"><button class="link rankLink" data-page="usage" id="whoLink">谁在上传</button><div class="seg" id="deviceBucket" role="group" aria-label="设备统计范围"><button data-sort="0">近 5 分钟</button><button data-sort="1">本月</button></div></div>
+<div class="ranklist" id="rank5"></div><p id="devicesNote" class="foot"></p></article>
+<article><div class="row"><h2>滚动上传量</h2><button class="link" data-page="rules">保护规则</button></div><div id="windows5" class="bars"></div><p id="spanNote" class="foot"></p></article>
+</div>
+
+<div class="viewMore"><button id="how" class="link">怎样判断上行异常</button><button data-go="events" class="link">保护与测速动态</button></div>
+</section>
+<section id="usage" hidden>
+<div class="row barhead"><h2>设备用量</h2><div class="seg" id="usubs" aria-label="用量类型"><button data-u="devices">设备</button><button data-u="bills">账期与协议</button><button data-u="history">公网历史</button><button data-u="pc">电脑程序</button><button data-u="events">动态</button></div></div>
+<div id="devices" class="usection">
+<article class="box">
+<div class="row"><div><h2>设备流量排行</h2><p class="subhead">由 nlbwmon 按设备地址归并，约 30 秒刷新一次。点击设备可设置优先级、临时放行和备注。</p></div><select id="devSort" aria-label="设备排序"><option value="recent">近 5 分钟</option><option value="tx">本月上传</option><option value="rx">本月下载</option><option value="day_rx">近 24 整点下载</option><option value="day">近 24 个整点时段</option></select></div>
+<div id="deviceRows"></div><div class="tip">设备账和公网口径不同。仅对有明确局域网身份的设备执行单机限制。设备历史从插件安装起累计，远程、路由器与未知来源不随意归给某台设备。</div>
+</article>
+</div>
+<div id="bills" class="usection" hidden><article class="box"><div class="row"><h2>账期用量</h2><select id="period" aria-label="设备账期"></select></div>
+<div class="subhead" id="monthText"></div><div class="rank" id="rank"></div><div class="srow"><span class="small" id="pctPC"></span><button class="textbtn" id="exportBill">导出账单</button></div></article>
+
+<article class="box spaced"><div class="row"><h2>地址族和协议</h2><select id="protocolDevice" aria-label="协议统计设备"></select></div>
+<div id="protocolRows"></div><p class="small spaced-sm">协议按连接和端口分类，不能精确区分加密应用。账期与流量数据库沿用带宽监控。</p>
+<div class="srow"><a class="textbtn" href="/cgi-bin/luci/admin/services/nlbw/config">账期与采集设置</a><a class="textbtn" href="/cgi-bin/luci/admin/services/nlbw/backup">原始账本备份与恢复</a></div></article></div>
+<div id="history" class="usection" hidden>
+<article class="box"><div class="row"><h2>公网趋势</h2><div class="seg" id="gran"><button data-g="0" aria-pressed="true">24 小时</button><button data-g="1" aria-pressed="false">实时速率</button></div></div>
+@@WANCHART@@
+<div class="srow"><button class="textbtn" id="exportMinutes">导出近 24 小时分钟数据</button><button class="textbtn" id="dailyCsv">导出日账</button></div>
+</article><div class="spaced"></div>
+<div class="box"><div class="row"><h2>公网每日趋势</h2><select id="span" aria-label="历史范围"><option value="7">7 天</option><option selected value="30">30 天</option><option value="90">90 天</option><option value="365">一年</option></select></div>
+<div id="histBody"></div></div>
+</div>
+<div id="pc" class="usection" hidden>
+<article class="box"><div class="row"><h2>电脑用量同步</h2><button id="pairBtn" class="action">配对新电脑</button></div>
+<p class="plain">仅用于区分 Windows 程序的发送量。无需电脑助手也能正常监测和保护上行。</p>
+<details class="spaced-sm"><summary>安装前先了解适用范围</summary><p class="plain">支持 Windows 10 22H2 / 11 x64、.NET Framework 4.8 和 Windows 网络用量记录。电脑与路由器须在同一 IPv4 家庭局域网，管理页需启用 HTTPS。首次授权后每 30 分钟同步，未连接已配对的网关时不提交。</p><p class="plain">只发送七类程序的每日发送量及每小时合计。不上送聊天、文件、网址或原始进程名。默认从配对当天开始，可选补导过去 7 天。每台电脑独立保留最近 90 个有数据的日期。更换路由器、管理证书或 HTTPS 端口后须重新配对。卸载使用 Windows 的已安装应用。</p></details>
+<div class="srow"><select id="pcDevice" aria-label="电脑账本"></select><button class="textbtn" id="forgetPC" hidden>撤销并移除该电脑记录</button></div><p id="pcState" class="small spaced-sm"></p></article>
+<div class="spaced"></div>
+<div class="box"><div class="row"><h2 id="pcHeading">电脑应用统计</h2><button class="textbtn" id="pcReload">重新读取</button></div>
+<p id="pcNote" class="plain"></p><div id="pcChartWrap" hidden><div class="series legend spaced-sm"><span><i></i>语言服务</span><span><i style="--color:#6486c9"></i>Codex 桌面</span><span><i style="--color:#9caeb7"></i>其他</span></div>
+<div id="daily" class="chart" tabindex="0" role="slider" aria-label="选择电脑记账日期" aria-valuemin="1"></div><div class="caption" id="dailyPoint"></div>
+<div class="rank" id="apps"></div><div id="pcSummary" class="tip"></div></div>
+<div class="tip caution">程序用量来自配套工具按需同步的 Windows 日账，可能包含内网流量。不会用于扣减公网额度。各程序分组仅供分析，不表示正在限速。</div></div>
+</div>
+<div id="events" class="usection box" hidden><div class="row"><h2>保护与测速记录</h2><button id="reloadEvents" class="textbtn">刷新</button></div><div id="eventRows"></div></div>
+</section>
+<section id="test" hidden>
+<article class="box statsBox"><div class="row"><h2>上传能力历史</h2><button id="exportTests" class="textbtn">导出检测报告</button></div>
+<div id="upHistory"></div><p id="reference" class="small spaced-sm"></p><div class="row"><button id="chooseRef" class="textbtn">设定健康参考</button><button id="clearRef" class="textbtn">清除参考</button></div>
+</article>
+<div class="row barhead"><div><h2>先选你想查的问题</h2><p class="small">由软路由发起，结果不代表手机 Wi-Fi 速度。测试期间的公网流量照常累计。</p></div><span class="chip offline" id="testTag"></span></div>
+@@TESTMODES@@
+<div class="two equal spaced"><article class="box"><div class="row"><h2 id="testTitle">线路体检</h2><span class="chip" id="cost"></span></div>
+<p class="plain" id="testDesc"></p>
+<div id="smallOptions" hidden>
+<div class="seg" id="testDirection" role="group" aria-label="测速方向">
+<button data-dir="both" aria-pressed="true">双向测速</button><button data-dir="down" aria-pressed="false">只测下载</button><button data-dir="up" aria-pressed="false">只测上传</button>
+</div>
+<div id="downloadOptions">
+<div class="row"><label for="mirror">下载镜像</label><small id="mirrorCount"></small></div>
+<select id="mirror" aria-describedby="mirrorHelp"></select>
+<p id="mirrorHelp" class="small"></p>
+</div>
+<div id="uploadOptions">
+<label class="row lab">上传站<select id="upNode"><option value="duke">昆山杜克大学</option><option value="cmhk">中国移动香港</option></select></label>
+<label id="sampleLine" class="row lab spaced-sm">样本规格<select id="profile"><option value="normal">自适应短测</option><option value="micro">微量预检 · 256 KiB</option><option value="compare">双站对比 · 共 1 MiB</option></select></label>
+<p class="small spaced-sm" id="regionHint"></p></div>
+<p class="small" id="smallBudget" aria-live="polite"></p>
+</div>
+<div id="fullOptions" hidden>
+<label class="lab spaced-sm">完整测速节点<select id="node"><option value="30852">昆山杜克大学 · 30852</option><option value="0">Ookla 自动选择，可能跨境</option></select></label>
+<label class="checkline"><input type="checkbox" id="cal">单次千兆升级校准</label>
+<div class="tip caution" id="calInfo" hidden></div></div>
+<div class="srow"><button class="action" id="run"><i data-icon="speed"></i>开始体检</button><button class="action secondary" id="cancel" hidden>停止测试</button><span class="small" id="testTime"></span></div>
+<div id="result" class="spaced"></div></article>
+<article class="box">
+<div id="recentMirrors" hidden>
+<div class="row"><h2>最近的镜像测速</h2><small>按测试时间排列</small></div>
+<div id="recentSites"></div><p class="small" id="recentNote"></p>
+<div class="line"></div></div>
+<div class="row"><h2>千兆升级检查</h2><button class="textbtn" data-page="rules">套餐设置 →</button></div>
+<div id="upgrade" class="probe"></div><div id="calSuggestion" class="tip"></div><p class="plain">校准只临时提高下载队列上限，上传保护保留。测完自动恢复，不会改写原 SQM 设置。线路是否达标需结合有线复测和不同节点判断。</p>
+</article></div>
+<div class="box spaced"><div class="row"><h2>测速历史</h2><button id="reloadTests" class="textbtn">刷新</button></div><div id="testLog"></div><button class="textbtn" id="moreTests" hidden>加载更早记录</button></div>
+</section>
+<section id="rules" hidden>
+<article class="box statsBox"><div class="row"><h2>全家基础带宽</h2><span id="sqmState" class="chip"></span></div>
+<p id="sqmRead" class="plain"></p><div class="numbers"><label class="lab">下载上限 Mbps<input id="sqmDown" type="number" min="0.5" max="10000" step="0.1"></label><label class="lab">上传上限 Mbps<input id="sqmUp" type="number" min="0.5" max="10000" step="0.1"></label></div>
+<p class="small">先试用 60 秒。试用只改变队列速率，点确认才保存到 SQM。超时、断线、看门狗异常或触发保护时自动请求恢复。</p>
+<div class="srow"><a href="/cgi-bin/luci/admin/network/sqm" class="textbtn">SQM 高级设置</a><button class="action" id="tryRates">试用新上限</button></div></article>
+<div class="row barhead"><h2>自动上行保护</h2><div class="cluster"><button class="action secondary" id="reset">载入推荐值</button><button class="action" id="commit">保存并应用</button></div></div>
+<div class="two equal">
+<article class="box"><div class="row"><h2>用量门槛</h2><label class="checkline"><input type="checkbox" id="enabled">自动限速</label></div><p class="subhead">向前滚动计算，跨午夜保留记录。关掉自动限速后继续统计。</p>
+<div id="ranges"></div><div id="prediction" class="tip"></div>
+<div class="row spaced"><label class="lab">连续 7 天提醒（GB）<input id="week" type="number" min="20" max="5000"></label><label class="lab">恢复观察（分钟）<input id="cooldown" type="number" min="2" max="60"></label></div>
+<p class="plain" id="recoveryText"></p>
+</article>
+<article class="box"><div class="row"><h2>触发后怎么办</h2><div id="strict" class="seg"><button data-s="0">优先保体验</button><button data-s="1">严格限全家</button></div></div>
+<div id="policy"></div><p id="ruleTip" class="tip"></p>
+<p class="plain">建议平时以 20 GB 为使用目标。以下是 40 GB 繁忙日的参考分配，可共享，不会逐台断网。</p>
+<div class="budget"><div><small>主力电脑</small><b>28 GB</b></div><div><small>NAS</small><b>6 GB</b></div><div><small>手机平板</small><b>2 GB</b></div><div><small>公用余量</small><b>4 GB</b></div></div>
+</article></div>
+<article class="box spaced"><h2>套餐和各档速率</h2><p class="subhead">单位 Mbps。套餐数值用于比较与校准建议，不直接改写 SQM 速率。单机速率是上限，实际值还受线路和其他流量影响。</p>
+<div class="numbers" id="caps"></div><div class="srow"><button class="action secondary" id="undo">放弃本次编辑</button><button class="action" id="commit2">保存并应用</button></div></article>
+<div class="box spaced"><div class="row"><div><h2>需要恢复正常带宽？</h2><p class="subhead">立即撤销本插件临时规则并切换为仅统计。会保留原有 SQM 以及历史记录。</p></div><button class="action danger" id="release">关闭自动限速</button></div></div>
+</section>
+<footer class="row"><span id="version"></span><span>GB 为十进制用量 · Mbps 为速率</span></footer>
+</main>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button class="textbtn" id="close" aria-label="关闭">关闭</button></div><div id="body"></div><div class="srow"><span class="small" id="dialogNotice"></span><button id="confirm" class="action">确认</button></div></dialog>
+</div>

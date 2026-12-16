@@ -1,0 +1,14 @@
+#!/bin/sh
+[ -z "$IPKG_INSTROOT" ] || exit 0
+set -e
+umask 077
+[ ! -L /etc/uplinkguard ] || exit 1
+mkdir -p /etc/uplinkguard
+chmod 700 /etc/uplinkguard
+chmod 600 /etc/config/uplinkguard
+/etc/init.d/uplinkguard enable
+[ -x /usr/libexec/uplinkguard ] && [ -r /usr/lib/uplinkguard/service.py ] && [ -r /www/luci-static/resources/view/uplinkguard/overview.js ] || exit 1
+/etc/init.d/uplinkguard start
+rm -f /tmp/luci-indexcache.*.json
+/etc/init.d/rpcd reload
+exit 0

@@ -1,0 +1,7 @@
+{
+ "luci-app-uplinkguard": {
+  "description":"宽带管家 · 查看家庭上行数据，管理上行保护及按需测速",
+  "read":{"ubus":{"luci.uplinkguard":["status","history"]}},
+  "write":{"ubus":{"luci.uplinkguard":["control"]}}
+ }
+}

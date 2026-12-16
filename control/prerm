@@ -1,0 +1,12 @@
+#!/bin/sh
+[ -z "$IPKG_INSTROOT" ] || exit 0
+if [ -x /etc/init.d/uplinkguard ]; then
+    /etc/init.d/uplinkguard stop
+    n=0
+    while [ -f /tmp/uplinkguard/status.json ] && [ "$n" -lt 8 ]; do
+        sleep 1; n=$((n+1))
+    done
+    [ ! -f /tmp/uplinkguard/qdisc.json ] || /usr/libexec/uplinkguard restore || exit 1
+    if [ "$PKG_UPGRADE" != '1' ]; then /etc/init.d/uplinkguard disable || :; fi
+fi
+exit 0

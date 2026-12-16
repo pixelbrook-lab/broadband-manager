@@ -1,0 +1,55 @@
+/* Keep the LuCI host and the styles of adjacent apps intact. */
+:host{display:block;min-width:0}
+.ugshell{background:var(--paper);color:var(--ink);line-height:1.58;box-shadow:none}.ugshell main.wrap{padding-top:0;width:94%;max-width:1180px}
+.ugshell .mm header .wrap{width:94%;max-width:1180px}.ugshell .mm .headinner{gap:10px}
+.ugshell .mm nav button[aria-current=page]{color:var(--teal)}
+.ugshell .mm .metric{display:flex}.ugshell .mm .rank{margin:0}.ugshell .mm .rank .group span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ugshell .mm .strip{display:grid}.ugshell .mm .strip .block{min-width:0}.ugshell .mm .rankLink{color:var(--ink);font-size:18px;font-weight:650;text-decoration:none}.ugshell .mm .rankLink:hover{color:var(--teal)}
+.ugshell .mm .notice{margin:0 0 14px}.ugshell .mm .mark{color:white}
+.ugshell .mm .unit{font-weight:450}.ugshell .mm .viewMore{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
+.ugshell .mm .hero .metric .num{font-weight:620}.ugshell .mm .hero{display:flex;min-width:0}.ugshell .mm .graph{margin-top:6px}.ugshell .mm .graph:focus-visible{outline-color:#84eaca}
+.ugshell .mm .hero small{color:#bfd9d9}.ugshell .mm #guard5.teal{color:#8af2d5}.ugshell .mm #guard5.amber{color:#ffc88e}
+.ugshell .mm .graph .tooltip{color:#133637}.ugshell .mm .timeRow .key{flex-wrap:wrap}
+.ugshell .mm aside{min-width:0}.ugshell .mm .measured .num{font-size:43px}.ugshell .mm #who{overflow-wrap:anywhere}.ugshell .mm .rank:first-child .track i{background:#0b8676}
+.ugshell .mm .track i{min-width:0}
+.ugshell .mm .strip #today,.ugshell .mm .strip #cap{font-size:17px}
+.ugshell .mm .stat>span{min-width:0}.ugshell .mm #spanNote{overflow-wrap:anywhere}
+.ugshell :is(#test,#rules,#usage){padding-top:20px}.ugshell .statsBox{margin-bottom:20px}
+.ugshell .measureRows{margin:16px 0}.measureLine{display:grid;align-items:center;grid-template-columns:minmax(110px,1.1fr) minmax(65px,1fr) 103px;gap:15px;padding:9px 0}.measureLine>div{display:grid;gap:2px;overflow-wrap:anywhere}.measureLine b{font-size:14px}.measureLine>b{text-align:right}
+.ugshell .measureLine .track i{background:#0b8676}.ugshell #upHistory{max-height:320px;overflow:auto}.ugshell .fact{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.ugshell .fact b{overflow-wrap:anywhere}
+.ugshell #alert:not([hidden]),.ugshell #toast:not([hidden]),.ugshell #trialBox:not([hidden]){margin:15px 0 0}.ugshell #trialHelp{padding-top:6px}
+.ugshell a{color:var(--teal);text-decoration:none}.ugshell a:hover{text-decoration:underline}.ugshell .textbtn{color:var(--teal)}
+.ugshell .deviceActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 11px}.ugshell .deviceActions button{font-size:13px}
+.ugshell .codeLab{display:block;margin:16px 0 10px;font-weight:600}.ugshell textarea{display:block;resize:none;width:100%;min-height:108px;font:14px/1.5 Consolas,monospace;padding:11px;overflow-wrap:anywhere;margin:8px 0;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:9px}
+.ugshell .box,.ugshell dialog{color:var(--ink);background:var(--bg);border-color:var(--line);border-radius:var(--rad)}
+.ugshell #usubs{max-width:100%;flex-wrap:wrap}.ugshell #usubs button{min-height:37px;padding-inline:12px}
+.ugshell #protocolRows{margin-top:12px;overflow-wrap:anywhere}.ugshell .item>div{overflow-wrap:anywhere}.ugshell #upNode,.ugshell #profile,.ugshell #quickProfile{min-height:42px}
+.ugshell .seg button[aria-pressed=true]{font-weight:630}.ugshell #uploadOptions .lab{width:100%}.ugshell #quickProfile{width:100%}
+.ugshell #sqmRead{margin-top:9px}.ugshell .action:disabled{cursor:default}
+.ugshell :is(#test,#usage,#rules) .box h2{font-size:18px}.ugshell #pcDevice{font-size:15px}
+@media(max-width:1050px) and (min-width:826px){.ugshell .mm nav{width:auto;order:initial;align-self:stretch}.ugshell .mm .headinner{padding-top:0;min-height:72px}.ugshell .mm nav button{padding:0 3px}.ugshell .mm .top{grid-template-columns:minmax(0,1.4fr) minmax(298px,1fr)}}
+@media(max-width:825px){.ugshell .mm .headinner{gap:4px 12px}.ugshell .mm nav{gap:6px;flex-wrap:nowrap}.ugshell .mm .row{gap:7px}.ugshell .mm .stat{flex-wrap:wrap}.ugshell .mm .action{min-height:45px}.ugshell .mm .seg{flex-wrap:nowrap}.ugshell .mm .lower .foot{font-size:13px}.ugshell #usubs button{min-height:42px}.ugshell .measureLine{gap:10px}.ugshell .measureLine>div small{font-size:12px}.ugshell #uploadOptions .lab{display:flex;gap:6px 10px}}
+@media(max-width:720px){.ugshell .seg#usubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.ugshell .seg#usubs button{font-size:13px;padding:5px}.ugshell .deviceActions{justify-content:flex-start}.ugshell .measureLine{grid-template-columns:minmax(105px,1.3fr) minmax(20px,.5fr) minmax(76px,auto);gap:6px}.ugshell .measureLine b{font-size:13px}.ugshell .numbers{gap:12px}.ugshell select,.ugshell input:not([type=range]):not([type=checkbox]),.ugshell .textbtn{min-height:42px}.ugshell .mm .headinner .chip{font-size:12px}.ugshell .mm #cap,.ugshell .mm #today{font-size:15px}.ugshell .mm .timeRow .key{gap:5px}.ugshell .mm #whoLink{font-size:16px}.ugshell .mm h1{font-size:20px}.ugshell :is(#test,#usage,#rules) .box h2{font-size:16px}.ugshell #protocolRows td,.ugshell #protocolRows th{font-size:12px;padding:7px 3px}}
+@media(max-width:590px){.ugshell main.wrap{width:94%}.ugshell .mm .strip .block:nth-child(3){display:flex}.ugshell .mm .stat>span{gap:1px}.ugshell .mm .measured .num{font-size:35px}.ugshell .mm .viewMore{gap:0 12px}.ugshell .mm #who{max-width:62%}.ugshell .mm .hero .seg button{min-height:44px}.ugshell .mm .stamp{font-size:12px}.ugshell .mm .timeRow{padding-block:9px}.ugshell .mm .secondary{min-height:46px}.ugshell .mm .metric .score{letter-spacing:-.035em}.ugshell .mm #rate{font-size:clamp(38px,13vw,51px)}.ugshell .mm .alt{font-size:12px}.ugshell #trialBox .action{font-size:13px;min-height:42px}.ugshell .logline{overflow-wrap:anywhere}}
+@media(max-width:370px){.ugshell .mm #origin{display:none}.ugshell .mm nav button{padding:0;font-size:13px}.ugshell .mm .stat small{font-size:11px}.ugshell .mm #who{max-width:60%}.ugshell .mm .stat>span b{font-size:12px}.ugshell .mm .timeRow .sub{font-size:12px}.ugshell .mm .hero .metric{gap:7px}.ugshell .mm #rate{font-size:42px}.ugshell .mm .hero .seg button{padding-inline:7px}.ugshell .mm .stat{gap:2px}.ugshell .mm .measureLine{overflow-wrap:anywhere}.ugshell .mm .rank .group{font-size:13px}.ugshell .mm .rank .group .ico{display:none}}
+@media(prefers-color-scheme:dark){
+ :host,.ugshell{color-scheme:dark}.ugshell .chip.offline,.ugshell .seg,.ugshell #testDirection,.ugshell .dash,.ugshell .inset,.ugshell .budget>div,.ugshell .track{background:#223946;color:#c0d8de}
+ .ugshell .textbtn,.ugshell .teal,.ugshell .rule strong,.ugshell .lab output,.ugshell .item strong,.ugshell .cards .ico,.ugshell summary{color:var(--teal)}
+ .ugshell .tip{background:var(--soft);color:var(--softText)}.ugshell .tip.caution,.ugshell .tip.error,.ugshell .notice,.ugshell .chip.amber{color:var(--warning);background:var(--amber)}
+ .ugshell .plain,.ugshell .small,.ugshell .lab,.ugshell th,.ugshell .subhead,.ugshell .rule.head,.ugshell .time,.ugshell .legend,.ugshell #testLog summary span:last-child,.ugshell .eyebrow,.ugshell footer{color:var(--muted)}
+ .ugshell select,.ugshell input[type=number],.ugshell input[type=text],.ugshell .action.secondary,.ugshell #mirror,.ugshell .cards button,.ugshell .seg button{background:var(--bg);color:var(--ink);border-color:#425964}
+ .ugshell .seg button[aria-pressed=true],.ugshell #testDirection button[aria-pressed=true],.ugshell .cards button[aria-pressed=true]{background:#185349;color:#99f6d7;border-color:#27bc9b}
+ .ugshell .chart svg text{fill:#c3d5da}.ugshell #smallBudget,.ugshell .recSite strong{color:var(--teal)}.ugshell .logline,.ugshell .item,.ugshell td,.ugshell th,.ugshell .rule,.ugshell #result,.ugshell #testLog details,.ugshell .caption{border-color:var(--line)}
+ .ugshell .mm .hero .seg button{background:transparent;color:#d9e6eb}.ugshell .mm .hero .seg button[aria-pressed=true]{background:#a9ebdc;color:#0d343b}.ugshell .mm .seg button[aria-pressed=true]{background:#225449;color:#aaf3e2}
+}
+@media(prefers-color-scheme:dark){
+ .ugshell small,.ugshell #mirrorCount,.ugshell #downloadOptions label,.ugshell #uploadOptions span:first-child,.ugshell .budget small,.ugshell .measureRows small,.ugshell .cards small,.ugshell #test .kpis small,.ugshell #testLog .kpis small,.ugshell .muted{color:#b8ced9}
+ .ugshell .chip:not(.offline):not(.amber),.ugshell .probe b{background:#214741;color:#a5eddc}
+ .ugshell .measureLine .track i,.ugshell .recSite .track i{background:#68d6b8}
+ .ugshell .line{background:#415862}.ugshell .cards button:hover,.ugshell .action.secondary:hover{background:#27424d}
+ .ugshell .textbtn:hover{color:#a1f9e2}.ugshell .range{accent-color:#5bcbb0}
+ .ugshell .mm .hero small{color:#c8dddf}.ugshell .chart svg rect[id]{fill:#325858}
+}
+.ugshell .mm #whoLink{min-height:43px}
+.ugshell #deviceRows .item .deviceActions{flex-direction:column;align-items:flex-end}
+@media(max-width:720px){.ugshell #deviceRows .item .deviceActions{align-items:flex-start;justify-content:flex-start;gap:0}.ugshell .logline>span:last-child{grid-column:1/-1}}

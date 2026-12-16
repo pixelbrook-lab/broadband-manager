@@ -1,0 +1,326 @@
+.ugshell{color-scheme:light;--paper:#f1f5f6;--bg:#fff;--ink:#172f3e;--muted:#516878;--faint:#637681;--teal:#006c60;--accent:#067a6b;--sea:#5ce1bf;--line:#dce5e8;--soft:#eaf4f1;--softText:#09695b;--warning:#95510c;--amber:#fff1dc;--stale:#e9eef1;--rad:18px;--s:20px;--pad:26px}
+.ugshell .mm button,.ugshell .mm input,.ugshell .mm select{font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+.ugshell .mm h1,.ugshell .mm h2,.ugshell .mm h3,.ugshell .mm p,.ugshell .mm ul,.ugshell .mm figure{margin:0}
+.ugshell .mm button,.ugshell .mm select{cursor:pointer;border:0;font-size:inherit;line-height:inherit;color:inherit;background:none;padding:0;min-width:0}
+.ugshell .mm button,.ugshell .mm select,.ugshell .mm summary{touch-action:manipulation}
+.ugshell .mm button{transition:background .16s,border-color .16s,color .16s,transform .16s}
+.ugshell .mm button:active{transform:scale(.982)}
+.ugshell .mm :focus-visible{outline:3px solid #379dcb;outline-offset:3px}
+.ugshell .mm button:disabled{opacity:.6;cursor:default;transform:none}
+.ugshell .mm [hidden]{display:none!important}
+.ugshell .mm b,.ugshell .mm strong{font-weight:640}
+.ugshell .mm small,.ugshell .mm .meta,.ugshell .mm .sub{font-size:13px;color:var(--muted)}
+.ugshell .mm .num{font-family:"Segoe UI Variable Display","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.022em}
+.ugshell .mm h1{font-size:22px;font-weight:680;letter-spacing:.015em;line-height:1.25}
+.ugshell .mm h2,.ugshell .mm h3{font-size:18px;line-height:1.42;font-weight:650;letter-spacing:.01em}
+.ugshell .mm h3{font-size:16px}
+.ugshell .mm .ico{width:1.28em;height:1.28em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+.ugshell .mm .wrap{max-width:1180px;width:93%;margin-inline:auto}
+.ugshell .mm .head{background:var(--bg);border-bottom:1px solid var(--line)}
+.ugshell .mm .row,.ugshell .mm .brand,.ugshell .mm .headinner,.ugshell .mm nav,.ugshell .mm nav button,.ugshell .mm .link,.ugshell .mm .action,.ugshell .mm .combo,.ugshell .mm .seg,.ugshell .mm .ctrl,.ugshell .mm .sides,.ugshell .mm .case,.ugshell .mm .metric,.ugshell .mm .op,.ugshell .mm .badge,.ugshell .mm .ibox,.ugshell .mm .timeRow,.ugshell .mm .prof,.ugshell .mm .key,.ugshell .mm .stat,.ugshell .mm .note,.ugshell .mm .choice,.ugshell .mm .group,.ugshell .mm .tags{display:flex;align-items:center}
+.ugshell .mm .row,.ugshell .mm .headinner,.ugshell .mm .sides,.ugshell .mm .timeRow,.ugshell .mm .prof,.ugshell .mm .choice,.ugshell .mm .stat{justify-content:space-between;gap:12px}
+.ugshell .mm .headinner{min-height:78px}
+.ugshell .mm .brand{gap:11px;flex-shrink:0}
+.ugshell .mm .mark{width:40px;height:42px;background:var(--accent);color:white;display:grid;place-items:center;border-radius:12px}
+.ugshell .mm .mark .ico{width:27px;height:27px}
+.ugshell .mm .brand small{font-size:11px;letter-spacing:.04em}
+.ugshell .mm nav{align-self:stretch;gap:26px}
+.ugshell .mm nav button{position:relative;align-self:stretch;gap:7px;color:var(--muted);font-weight:590;padding:0 5px;min-height:46px;white-space:nowrap}
+.ugshell .mm nav button[aria-current=page],.ugshell .mm nav button:hover,.ugshell .mm .link:hover{color:var(--teal)}
+.ugshell .mm nav button[aria-current=page]:after{content:"";height:3px;position:absolute;bottom:0;inset-inline:0;border-radius:5px 5px 0 0;background:var(--teal)}
+.ugshell .mm .case{gap:10px}
+.ugshell .mm select{padding:9px 12px;border-radius:10px;font-size:14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);min-height:44px;font-weight:550}
+.ugshell .mm option{background:var(--bg);color:var(--ink)}
+.ugshell .mm .timeRow{padding:17px 1px;flex-wrap:wrap;gap:4px 12px}
+.ugshell .mm .timeRow .sub,.ugshell .mm .timeRow small{font-size:13px}
+.ugshell .mm .key{gap:8px}
+.ugshell .mm .key .ico{color:var(--teal)}
+.ugshell .mm .timeRow b{font-weight:620;color:var(--ink)}
+.ugshell .mm .sep{color:#99aab3;margin-inline:3px}
+.ugshell .mm .top,.ugshell .mm .lower{display:grid;gap:var(--s);align-items:stretch}
+.ugshell .mm .top{grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr)}
+.ugshell .mm .lower{grid-template-columns:1.15fr 1fr;margin-top:var(--s)}
+.ugshell .mm article,.ugshell .mm aside,.ugshell .mm .strip{min-width:0;border:1px solid var(--line);border-radius:var(--rad);background:var(--bg);padding:var(--pad);box-shadow:0 2px 6px #17374703}
+.ugshell .mm .hero{background:#0d343b;color:#f8fffd;border-color:#0d343b;display:flex;flex-direction:column;padding-bottom:19px}
+.ugshell .mm .hero small{color:#bfd9d9}
+.ugshell .mm .hero h2{color:#d6eeeb;font-size:16px;font-weight:550}
+.ugshell .mm .hero .key{gap:7px}
+.ugshell .mm .hero .key .ico{color:var(--sea);width:18px;height:18px}
+.ugshell .mm .hero .metric{gap:12px;align-items:baseline;flex-wrap:wrap;margin:3px 0 6px}
+.ugshell .mm .metric .score{font-size:66px;letter-spacing:-.05em;line-height:1.1;font-weight:620}
+.ugshell .mm .unit{font-size:19px;font-weight:450;color:#c1dfde}
+.ugshell .mm .alt{font-size:14px;color:#b9dcd8;margin-left:5px}
+.ugshell .mm .metric .alt{margin-inline-start:auto}
+.ugshell .mm .seg{gap:3px;padding:3px;border-radius:10px;background:var(--paper)}
+.ugshell .mm .seg button{border-radius:7px;font-size:13px;min-height:34px;color:var(--muted);font-weight:580;white-space:nowrap;padding-inline:13px}
+.ugshell .mm .seg button[aria-pressed=true]{background:var(--bg);color:var(--teal);box-shadow:0 1px 4px #092a3514}
+.ugshell .mm .hero .seg{background:#18474e}
+.ugshell .mm .hero .seg button{color:#c1dddb}
+.ugshell .mm .hero .seg button[aria-pressed=true]{color:#103f39;background:#dbf6ef;box-shadow:none}
+.ugshell .mm .hero .seg button:hover{color:white;background:#266069}
+.ugshell .mm .graph{position:relative;flex:1;min-height:150px;margin:5px 0 10px;cursor:crosshair;touch-action:pan-y}
+.ugshell .mm .graph canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ugshell .mm .tooltip{pointer-events:none;position:absolute;background:#f0fffc;color:#0b443e;padding:6px 10px;line-height:1.45;font-size:13px;border-radius:7px;box-shadow:0 3px 12px #0001;white-space:nowrap;font-weight:600;top:3px}
+.ugshell .mm .stat{border-top:1px solid #ffffff28;justify-content:flex-start;padding-top:15px;gap:16px 25px;flex-wrap:wrap}
+.ugshell .mm .stat>span{display:flex;align-items:center;gap:9px}
+.ugshell .mm .stat b{color:#effffa;font-size:15px;font-weight:600}
+.ugshell .mm .stat>span:last-child{margin-left:auto}
+.ugshell .mm .stat .limit{color:#b7d6d6}
+.ugshell .mm aside{display:flex;flex-direction:column;justify-content:space-between}
+.ugshell .mm .badge{gap:6px;color:var(--softText);background:var(--soft);padding:4px 9px;border-radius:7px;font-size:13px;font-weight:610;width:max-content}
+.ugshell .mm .badge.caution{background:var(--amber);color:var(--warning)}
+.ugshell .mm .badge.off{background:var(--stale);color:var(--muted)}
+.ugshell .mm .badge .ico{width:16px;height:16px}
+.ugshell .mm .measured{margin:14px 0 2px;gap:8px;align-items:baseline}
+.ugshell .mm .measured .score{font-size:43px;font-weight:660;line-height:1.25}
+.ugshell .mm .measured .unit{color:var(--muted);font-size:16px}
+.ugshell .mm .sub{line-height:1.6}
+.ugshell .mm .reason{color:var(--muted);font-size:14px;line-height:1.7;margin-top:15px;padding-block:13px 0;border-top:1px solid var(--line)}
+.ugshell .mm .reason b{color:var(--ink);font-size:15px;display:block;margin-bottom:3px}
+.ugshell .mm .action,.ugshell .mm .secondary{border-radius:10px;min-height:46px;padding:10px 17px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:630}
+.ugshell .mm .action{background:var(--accent);color:#fff;width:100%}
+.ugshell .mm .secondary{border:1px solid var(--line);background:var(--bg);color:var(--teal);white-space:nowrap}
+.ugshell .mm .action:enabled:hover{background:#005d51}
+.ugshell .mm .secondary:hover,.ugshell .mm .seg button:hover{background:var(--soft)}
+.ugshell .mm .op{gap:10px;margin-top:20px}
+.ugshell .mm .op .action{flex:1}
+.ugshell .mm .strip{margin-top:var(--s);display:grid;grid-template-columns:1.05fr 1fr 1.4fr auto;gap:0;padding:20px var(--pad);align-items:center;border-left:4px solid var(--accent)}
+.ugshell .mm .strip.warn{border-left-color:var(--warning)}
+.ugshell .mm .strip.neutral{border-left-color:var(--faint)}
+.ugshell .mm .strip .block{display:grid;gap:4px;padding:0 23px;border-left:1px solid var(--line)}
+.ugshell .mm .strip .block:first-child{padding-left:0;border:0}
+.ugshell .mm .strip .block strong{font-size:17px;line-height:1.45}
+.ugshell .mm .strip .block small{display:flex;gap:6px;align-items:center}
+.ugshell .mm .link{color:var(--teal);min-height:40px;font-size:14px;font-weight:600;gap:7px;justify-content:center}
+.ugshell .mm .link:hover{text-decoration:underline;text-underline-offset:4px}
+.ugshell .mm .link .ico{width:16px;height:16px}
+.ugshell .mm .strip .link{margin-left:15px}
+.ugshell .mm .block strong.teal{color:var(--teal)}
+.ugshell .mm .block strong.amber{color:var(--warning)}
+.ugshell .mm .lower article{display:flex;flex-direction:column}
+.ugshell .mm .lower h2{font-size:18px}
+.ugshell .mm .group{gap:8px;min-width:0}
+.ugshell .mm .rank{display:grid;grid-template-columns:minmax(125px,1.05fr) minmax(40px,1.24fr) minmax(78px,auto) 55px;gap:12px;align-items:center;min-height:46px}
+.ugshell .mm .rank .ico{color:#5d7987}
+.ugshell .mm .rank>b,.ugshell .mm .rank>small{text-align:right}
+.ugshell .mm .rank b{font-size:14px}
+.ugshell .mm .rank:first-child .ico,.ugshell .mm .rank:first-child b{color:var(--teal)}
+.ugshell .mm .track{background:var(--paper);height:7px;border-radius:10px;position:relative}
+.ugshell .mm .track i{display:block;background:#89aaa9;height:100%;border-radius:10px;max-width:100%}
+.ugshell .mm .rank:first-child .track i,.ugshell .mm .spanline .track i{background:#0b8676}
+.ugshell .mm .track em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#b37829;border-radius:2px}
+.ugshell .mm .lower .foot{border-top:1px solid var(--line);margin-top:auto;padding-top:13px;line-height:1.7}
+.ugshell .mm .ranklist{margin:12px 0}
+.ugshell .mm .bars{display:grid;gap:17px;margin:15px 0 20px}
+.ugshell .mm .spanline .labels{display:flex;gap:10px;justify-content:space-between;font-size:14px;align-items:baseline;margin-bottom:7px}
+.ugshell .mm .labels small{font-size:14px}
+.ugshell .mm .labels b{font-size:16px}
+.ugshell .mm .labels b.over{color:var(--warning)}
+.ugshell .mm .spanline.hot .track i{background:#bf802f}
+.ugshell .mm .rank .group{font-size:14px}
+.ugshell .mm .empty{font-size:15px;color:var(--muted);align-self:center;padding:38px 0}
+.ugshell .mm .hero .empty{color:#d8e8e6;text-align:center;max-width:100%}
+.ugshell .mm .notice{margin-top:var(--s);border-radius:12px;background:var(--amber);color:var(--warning);padding:12px 18px;font-size:14px}
+.ugshell .mm .foot{color:var(--muted);font-size:13px}
+.ugshell .mm .shell{max-width:100%}
+.ugshell .mm .close{color:var(--teal);min-height:44px;min-width:44px;font-size:14px;font-weight:600}
+.ugshell .mm .call{padding:13px 15px;background:var(--soft);color:var(--softText);border-radius:10px;margin-top:16px;font-size:14px}
+.ugshell .mm .split{height:1px;background:var(--line);margin:15px 0}
+.ugshell .mm button,.ugshell .mm summary{ -webkit-tap-highlight-color:transparent}
+.ugshell .mm .block strong,.ugshell .mm .sub,.ugshell .mm .foot{overflow-wrap:anywhere}
+@media (max-width:1100px){.ugshell{--pad:21px;--s:16px}
+.ugshell .mm nav{gap:16px}
+.ugshell .mm nav button{font-size:14px}
+.ugshell .mm .top{grid-template-columns:minmax(0,1.58fr) minmax(315px,1fr)}
+.ugshell .mm .stat{gap:9px 16px}
+.ugshell .mm .stat>span{gap:5px}
+.ugshell .mm .stat b{font-size:14px}
+.ugshell .mm .rank{grid-template-columns:118px 1fr 76px 46px;gap:8px}
+.ugshell .mm .strip .block{padding-inline:15px}
+.ugshell .mm .strip .block strong{font-size:16px}
+.ugshell .mm .strip{grid-template-columns:1fr 1fr 1.3fr auto}
+.ugshell .mm .strip .link{margin-left:8px}
+.ugshell .mm .metric .score{font-size:57px}
+.ugshell .mm .measured .score{font-size:39px}
+}
+@media (max-width:960px){.ugshell .mm nav .ico{display:none}
+.ugshell .mm .brand small{display:none}
+.ugshell .mm .headinner{min-height:69px}
+.ugshell .mm .brand{gap:8px}
+.ugshell .mm nav{gap:13px}
+.ugshell .mm h1{font-size:20px}
+.ugshell .mm .metric .alt{margin:0}
+.ugshell .mm .stat>span:last-child{margin:0}
+.ugshell .mm .stat{justify-content:space-between}
+.ugshell .mm .stat>span{align-items:flex-start;flex-direction:column;gap:1px}
+.ugshell .mm .lower{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ugshell .mm .rank{grid-template-columns:107px 1fr 74px 48px;gap:7px}
+.ugshell .mm .seg button{padding-inline:9px}
+.ugshell .mm .strip .link{font-size:13px}
+.ugshell .mm .strip .block{padding-inline:14px}
+.ugshell .mm .strip .block strong{font-size:15px}
+.ugshell .mm .strip{grid-template-columns:1fr 1fr 1.2fr auto}
+}
+@media (max-width:825px){.ugshell .mm .headinner{padding-top:12px;gap:4px 12px;flex-wrap:wrap}
+.ugshell .mm .brand small{display:block;letter-spacing:0}
+.ugshell .mm nav{order:3;width:100%;justify-content:space-between;gap:6px}
+.ugshell .mm nav button{padding:0 3px;justify-content:center}
+.ugshell .mm .top{grid-template-columns:minmax(0,1fr)}
+.ugshell .mm .lower{grid-template-columns:minmax(0,1fr)}
+.ugshell .mm .hero .graph{min-height:146px}
+.ugshell .mm aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 18px;align-items:center}
+.ugshell .mm aside>.row{grid-column:1/-1}
+.ugshell .mm .measured{margin:0 0 4px}
+.ugshell .mm .reason{margin:0;padding:0 0 0 16px;border:0;border-left:1px solid var(--line)}
+.ugshell .mm .op{margin:0;grid-column:1/-1}
+.ugshell .mm .hero .stat>span{flex-direction:row;align-items:center;gap:7px}
+.ugshell .mm .strip{grid-template-columns:1fr 1fr 1fr}
+.ugshell .mm .strip .block:nth-child(3){padding-right:0}
+.ugshell .mm .strip .link{display:none}
+.ugshell .mm .strip .block{padding-inline:12px}
+.ugshell .mm .rank{grid-template-columns:130px 1fr 90px 58px;gap:12px}
+.ugshell .mm .seg button,.ugshell .mm .link{min-height:42px}
+.ugshell .mm .seg button{padding-inline:12px}
+.ugshell .mm .timeRow{padding:13px 1px}
+.ugshell .mm .hero{padding-bottom:17px}
+.ugshell .mm .stat{padding-top:12px}
+}
+@media (max-width:590px){.ugshell{--pad:17px;--s:12px;--rad:15px}
+.ugshell .mm .wrap{width:93.5%}
+.ugshell .mm .brand .mark{width:35px;height:37px;border-radius:10px}
+.ugshell .mm .mark .ico{width:24px;height:24px}
+.ugshell .mm .brand small{font-size:10px}
+.ugshell .mm .brand h1{font-size:19px}
+.ugshell .mm select{font-size:13px;max-width:174px;padding:6px 8px}
+.ugshell .mm .case .meta{display:none}
+.ugshell .mm nav button{padding:0 1px;font-size:14px}
+.ugshell .mm nav{gap:4px}
+.ugshell .mm .timeRow{padding:11px 0;gap:3px 6px}
+.ugshell .mm .timeRow .sub,.ugshell .mm .timeRow small{font-size:12px}
+.ugshell .mm .timeRow .key{gap:5px}
+.ugshell .mm .timeRow b{font-size:12px}
+.ugshell .mm .timeRow .ico{display:none}
+.ugshell .mm .timeRow .sep{display:none}
+.ugshell .mm .hero{padding-top:12px;padding-bottom:13px}
+.ugshell .mm .hero h2{font-size:15px}
+.ugshell .mm .seg{gap:1px;padding:2px}
+.ugshell .mm .seg button{padding-inline:10px;font-size:13px;min-height:41px}
+.ugshell .mm .hero .seg button{padding-inline:11px}
+.ugshell .mm .hero .metric{gap:6px 9px;margin-top:4px}
+.ugshell .mm .metric .score{font-size:54px}
+.ugshell .mm .metric .unit{font-size:16px}
+.ugshell .mm .hero .metric .alt{margin-left:auto;font-size:13px}
+.ugshell .mm .hero .graph{min-height:120px;margin:5px 0}
+.ugshell .mm .stat{padding-top:10px;gap:6px}
+.ugshell .mm .hero .stat>span{flex-direction:column;align-items:start;gap:1px}
+.ugshell .mm .stat b{font-size:14px}
+.ugshell .mm .stat small{font-size:12px}
+.ugshell .mm aside{display:block}
+.ugshell .mm .row{gap:7px}
+.ugshell .mm .measured .score{font-size:36px}
+.ugshell .mm .measured{margin:8px 0 0}
+.ugshell .mm .reason{font-size:13px;line-height:1.7;margin:10px 0;padding:9px 0 0;border-left:0;border-top:1px solid var(--line)}
+.ugshell .mm .reason b{font-size:14px;margin-bottom:2px}
+.ugshell .mm .op{margin-top:13px;gap:8px}
+.ugshell .mm .op button{min-height:46px;padding:9px 11px;font-size:14px}
+.ugshell .mm .op .secondary{min-width:86px}
+.ugshell .mm h2,.ugshell .mm .lower h2{font-size:16px}
+.ugshell .mm .strip{padding:13px var(--pad);grid-template-columns:1fr 1fr;gap:10px 8px}
+.ugshell .mm .strip .block{padding-inline:0;gap:3px}
+.ugshell .mm .strip .block:nth-child(2){padding-left:14px}
+.ugshell .mm .strip .block:nth-child(3){padding-top:10px;display:flex;justify-content:space-between;align-items:baseline;border:0;border-top:1px solid var(--line);grid-column:1/-1}
+.ugshell .mm .strip .block:nth-child(3) strong{font-size:14px}
+.ugshell .mm .strip .block .ico{display:none}
+.ugshell .mm .rank{grid-template-columns:minmax(94px,1fr) minmax(27px,.7fr) minmax(68px,auto) 46px;gap:6px}
+.ugshell .mm .rank .group{font-size:14px;gap:7px}
+.ugshell .mm .rank .group .ico{width:16px}
+.ugshell .mm .rank .num{font-size:13px}
+.ugshell .mm .lower .foot,.ugshell .mm .sub{font-size:13px}
+.ugshell .mm .ranklist{margin-top:7px}
+.ugshell .mm .rank small{font-size:12px}
+.ugshell .mm .foot{padding-top:12px}
+.ugshell .mm .bars{gap:15px}
+.ugshell .mm .badge{font-size:12px}
+.ugshell .mm .timeRow .long{display:none}
+.ugshell .mm .map{padding:12px}
+.ugshell .mm .link{min-height:44px}
+.ugshell .mm .graph{touch-action:pan-y}
+}
+@media (max-width:370px){.ugshell{--pad:14px}
+.ugshell .mm .hero .seg button{padding-inline:8px;font-size:12px}
+.ugshell .mm .hero .metric .alt{font-size:12px}
+.ugshell .mm .hero .metric .score{font-size:46px}
+.ugshell .mm .stat b{font-size:13px}
+.ugshell .mm .stat small,.ugshell .mm .timeRow .sub{font-size:12px}
+.ugshell .mm .hero h2{font-size:14px}
+.ugshell .mm .hero .key .ico{display:none}
+.ugshell .mm .rank .group .ico{display:none}
+.ugshell .mm .rank{grid-template-columns:83px 1fr 65px 44px}
+.ugshell .mm .row h2{font-size:15px}
+.ugshell .mm .seg button{font-size:12px;padding-inline:8px}
+.ugshell .mm .timeRow .extra{display:none}
+.ugshell .mm .brand small{display:none}
+.ugshell .mm .op button{font-size:14px}
+.ugshell .mm .op{gap:6px}
+.ugshell .mm nav button{font-size:13px}
+.ugshell .mm .strip .block strong{font-size:14px}
+}
+@media (prefers-color-scheme:dark){.ugshell{--paper:#0f1c24;--bg:#192b36;--ink:#eeffff;--muted:#b2c5ce;--faint:#a9bec6;--teal:#76e1c8;--line:#2d424e;--soft:#1a403d;--softText:#97ead5;--warning:#ffd099;--amber:#4c3723;--stale:#29424f}
+.ugshell .mm .hero{border-color:#2b5258}
+.ugshell .mm .track{background:#364c57}
+.ugshell .mm .rank .ico{color:#a1bac3}
+.ugshell .mm .rank:first-child .track i,.ugshell .mm .spanline .track i{background:#59c9b0}
+.ugshell .mm .spanline.hot .track i{background:#efb55e}
+.ugshell .mm .track em{background:#efb55e}
+}
+@media (prefers-reduced-motion:reduce){.ugshell .mm button{transition:none}
+}
+.ugshell .mm .stat #guard5.teal{color:#8af2d5}
+.ugshell .mm .stat #guard5.amber{color:#ffcb80}
+@media (max-width:1100px) and (min-width:961px){.ugshell .mm .stat{gap:7px}
+.ugshell .mm .stat>span{gap:4px}
+.ugshell .mm .stat b{font-size:13px}
+}
+@media (max-width:590px){.ugshell .mm .timeRow{padding:8px 0}
+.ugshell .mm .headinner{padding-top:9px}
+.ugshell .mm .hero .graph{min-height:112px;margin:4px 0 6px}
+.ugshell .mm .hero .metric .score{font-size:51px}
+.ugshell .mm .hero{padding-top:10px;padding-bottom:12px}
+.ugshell .mm .hero .seg button,.ugshell .mm .seg button{min-height:44px}
+.ugshell .mm .brand small{font-size:11px}
+.ugshell .mm .measured{margin:5px 0 0}
+.ugshell .mm .reason{margin:9px 0 10px;padding-top:8px}
+.ugshell .mm .reason b{margin:0}
+.ugshell .mm .op{margin-top:10px}
+.ugshell .mm .op button{min-height:46px}
+.ugshell .mm .strip{gap:7px;padding:11px 16px}
+.ugshell .mm .strip .block:nth-child(3){padding-top:8px}
+.ugshell .mm .strip .block:nth-child(3) strong{font-size:14px}
+.ugshell .mm .hero .key{gap:5px}
+.ugshell .mm .hero .seg button{padding-inline:10px}
+.ugshell .mm .measured .score{font-size:35px}
+.ugshell .mm .hero .stat b{font-size:14px}
+.ugshell .mm .hero .stat>span:last-child{align-items:flex-end}
+}
+@media (max-width:371px){.ugshell .mm .hero .metric .score{font-size:46px}
+.ugshell .mm .hero .stat b{font-size:13px}
+.ugshell .mm .hero .seg button{padding-inline:8px}
+.ugshell .mm .strip{padding-inline:13px}
+.ugshell .mm .strip .block:nth-child(3) strong{font-size:13px}
+.ugshell .mm .strip small{font-size:12px}
+.ugshell .mm .timeRow .key{gap:2px}
+.ugshell .mm .hero .graph{min-height:100px}
+.ugshell .mm .op .secondary{min-width:78px}
+}
+@media (max-width:365px) and (max-height:735px){.ugshell .mm .hero .graph{min-height:87px}
+.ugshell .mm .headinner{padding-top:6px}
+.ugshell .mm .hero .metric{margin:0}
+.ugshell .mm .hero .metric .score{font-size:43px}
+.ugshell .mm .hero .stat{padding-top:7px}
+.ugshell .mm nav button{min-height:43px}
+.ugshell .mm .headinner{row-gap:1px}
+.ugshell .mm .reason{margin-top:6px;padding-top:5px}
+.ugshell .mm .measured .score{font-size:32px}
+.ugshell .mm aside{padding:12px 14px}
+.ugshell .mm .timeRow{padding:6px 0}
+}

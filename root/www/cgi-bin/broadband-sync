@@ -1,0 +1,7 @@
+#!/bin/sh
+# Only accept small HTTPS messages from private IPv4 sources. Never forward LuCI cookies.
+case "$HTTPS:$REQUEST_METHOD:$REMOTE_ADDR" in
+ on:POST:10.*|on:POST:172.*|on:POST:192.168.*|on:POST:::ffff:10.*|on:POST:::ffff:172.*|on:POST:::ffff:192.168.*) ;;
+ *) printf 'Status: 403 Forbidden\r\nContent-Type: application/json\r\nCache-Control: no-store\r\n\r\n{"ok":false}'; exit 0 ;;
+esac
+exec /usr/bin/python3 -B -s /usr/lib/uplinkguard/receive.py
