@@ -1,0 +1,149 @@
+/* The graph keeps the familiar teal look. Only the speed dial switches colour with test direction. */
+.ugshell .mm #range5{margin:9px 0 7px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;min-width:0;max-width:100%;gap:3px}
+.ugshell .mm #range5 button{padding:6px 2px;min-height:37px;font-size:13px}
+.ugshell .mm #range5 button:hover{color:#fff;background:#23565e}.ugshell .mm #range5 button[aria-pressed=true]{background:#dcfbf2;color:#0c473f}
+.ugshell .mm #peakToggle{font-size:12px;min-height:34px;padding:3px 6px;color:#c6dbde;display:flex;align-items:center;gap:7px;border-radius:6px}
+.ugshell .mm #peakToggle:before{content:"";width:8px;height:8px;border-radius:100%;background:transparent;border:1px solid #b8cdd0}
+.ugshell .mm #peakToggle[aria-pressed=true]{color:#ffda9a}.ugshell .mm #peakToggle[aria-pressed=true]:before{background:#ffca83;border-color:#ffca83}
+.ugshell .mm .hero .stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ugshell .mm .hero .stat>span{display:grid;gap:2px;justify-items:start;align-content:start;word-break:keep-all}
+.ugshell .mm .hero .stat>span:last-child{margin:0}.ugshell .mm .hero .stat b{font-size:14px}.ugshell .mm .graph{min-height:171px}
+.ugshell .mm .hero .tooltip{white-space:pre-line;font-size:12px;max-width:100%}.ugshell .mm .coverNote{color:#b2ced0;font-size:12px;margin-top:9px}
+.ugshell .mm aside{align-content:start}.ugshell .mm .hero .graph.pending{display:grid;place-items:center}
+.ugshell .mm .hero .graph.pending p{font-size:14px;padding:0}
+#bench{--tone:#0a897a;--tone2:#176e8b;--wash:#c8f5ee;--wash2:#ddf1fa;--glow:#09897522;position:relative;isolation:isolate;padding:0;overflow:clip;margin-bottom:20px;background:var(--bg);border:1px solid var(--line)}
+#bench[data-stage=up]{--tone:#7743d6;--tone2:#bc428c;--wash:#e1d8ff;--wash2:#ffe6f0;--glow:#713bcd20}
+#bench[data-stage=down]{--tone:#057caf;--tone2:#106e9a;--wash:#caf0ff;--wash2:#d9e0ff;--glow:#008fc921}
+.benchHead{padding:13px 23px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:1;border-bottom:1px solid var(--line)}
+#testModes button{min-height:38px;font-size:14px}
+.benchGrid{position:relative;display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:27px;align-items:center;padding:24px 44px;background:radial-gradient(ellipse at 18% 21%,var(--wash),transparent 54%),radial-gradient(ellipse at 51% 75%,var(--wash2),transparent 61%),var(--paper)}
+.benchGrid:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background-size:33px 33px;background-image:linear-gradient(to bottom,#657f9b2b 1px,transparent 1px),linear-gradient(to right,#657f9b2b 1px,transparent 1px);mask-image:linear-gradient(105deg,black,transparent 85%)}
+.dialColumn,.dialMetrics{min-width:0;position:relative;z-index:1}
+.dialColumn{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.phaseSteps{display:flex;justify-content:center;gap:17px;font-size:13px;letter-spacing:.02em;color:var(--muted)}
+.phaseSteps span{padding:5px 4px;border-bottom:2px solid transparent}.phaseSteps .on{color:var(--tone);font-weight:650;border-color:var(--tone)}
+#dialWrap{position:relative;width:min(100%,423px);aspect-ratio:1.4;margin:4px 0 0;container-type:inline-size}
+#dial,#historyCanvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.dialCenter{position:absolute;inset:36% 8% 0;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;font-size:15px}
+#dialValue{font:640 clamp(42px,13cqw,59px)/1.03 'Segoe UI',Arial,sans-serif;letter-spacing:-.045em}
+#dialUnit{font-size:14px;letter-spacing:.12em;color:var(--muted);margin-top:5px}
+#dialAlt{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink);line-height:1.45;min-height:21px;margin-top:4px}
+#dialLabel{font-size:13px;color:var(--tone);margin-top:7px;font-weight:650}
+#dialSource{min-height:22px;font-size:14px;line-height:1.5;font-weight:600;text-align:center;overflow-wrap:anywhere}
+#dialUse{min-height:20px;font-size:13px;margin-top:3px;text-align:center}
+.dialColumn .srow{justify-content:center;flex-direction:column;gap:6px;margin-top:16px}
+.ugshell .dialColumn .action{min-height:46px;border-radius:24px;padding-inline:27px;font-size:15px;background:var(--tone);box-shadow:0 4px 17px var(--glow);min-width:177px}
+.ugshell .dialColumn .action.secondary{background:var(--bg);color:var(--ink);border-color:var(--line)}.ugshell .dialColumn .action:hover{filter:brightness(1.08)}
+#testTime{min-width:146px;text-align:center}
+.dialMetrics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dialCell{min-width:0;border-radius:15px;background:var(--bg);border:1px solid var(--line);padding:17px 20px;box-shadow:0 8px 24px #2d405207;overflow:hidden;position:relative}
+.dialCell b,.dialCell small{font-variant-numeric:tabular-nums}.dialCell b{font-size:26px;font-weight:630;letter-spacing:-.035em;color:var(--ink)}.dialCell small{margin-left:6px}
+.dialCell label,.dialCell p,.dialCell .row span{color:var(--muted);font-size:13px;letter-spacing:.02em}
+.dialCell.rdown,.dialCell.rup{grid-column:1/-1;padding-bottom:9px}
+.dialCell.rdown b{color:#0275af}.dialCell.rup b{color:#7741ca}
+.dialCell canvas{width:100%;height:44px;margin:6px 0 0;display:block}
+.dialCell.current{border-color:var(--tone);box-shadow:0 8px 27px var(--glow)}
+.dialCell.current label,.dialCell.current .row span{color:var(--tone);font-weight:600}
+.benchSetup{padding:20px 24px;border-top:1px solid var(--line)}
+.benchSetup #testDesc{margin-top:6px}
+#smallOptions{display:grid;grid-template-columns:minmax(210px,.85fr) minmax(280px,2fr);align-items:start;column-gap:24px;row-gap:6px}
+#smallOptions #testDirection{grid-row:1;grid-column:1}#smallOptions #smallBudget{grid-row:2;grid-column:1;margin-top:2px}
+.destinations{grid-row:1/3;grid-column:2;display:flex;gap:16px;flex-wrap:wrap;min-width:0}
+#smallOptions #downloadOptions,#smallOptions #uploadOptions{flex:1 1 220px;display:block;min-width:0;margin:0}
+#smallOptions select,.benchSetup #node{min-height:44px;width:100%;max-width:100%;display:block;color:var(--ink);border:1px solid var(--line);margin:5px 0;border-radius:10px;padding:6px 8px;font-size:14px;font-weight:540;background:var(--bg)}
+#smallOptions .nodeSelect,#smallOptions #sampleLine{display:block!important;font-size:14px;font-weight:600;color:var(--ink);margin-top:0}
+#smallOptions .nodeSelect[hidden],#smallOptions #sampleLine[hidden]{display:none!important}
+#smallOptions #upPicker,#smallOptions #downPicker{min-height:30px;font-size:13px}
+.ugshell #test .benchHead .seg button{padding-inline:17px}
+.ugshell #test #result{margin:0;border:0;padding:0}
+#trendCard{scroll-margin-top:30px}
+#upHistory{max-height:none!important;overflow:visible!important}
+.histTools,.stationFilters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:13px 0}
+.histTools .seg{margin-right:auto}.histTools .seg button{min-height:37px}.histTools select{min-height:42px;background:var(--bg);color:var(--ink)}
+#historyStats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:14px}
+#historyStats>div{display:grid;gap:3px;padding:10px 14px;border-left:1px solid var(--line)}#historyStats>div:first-child{border-left:0;padding-left:0}
+#historyStats b{font-size:19px;letter-spacing:-.01em}#historyStats .plain{grid-column:1/-1}
+#historyVisual{width:100%;height:186px;position:relative;margin:14px 0 5px;cursor:crosshair;touch-action:pan-y}
+#historyFocus{color:var(--muted);font-size:14px;padding:10px 14px;border-radius:9px;background:var(--paper);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
+#historyFocus b{color:#7741ca;font-size:16px}#historyHint{margin-top:12px}
+#historyHost{max-width:220px}.stationFilters input{min-width:0;flex:1;cursor:text;min-height:44px;padding:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px}
+.stations{max-height:min(46vh,420px);overflow:auto;margin:11px 0 14px;overscroll-behavior:contain;scrollbar-width:thin}
+.stations button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;border-radius:9px;gap:8px;padding:9px 12px;min-height:56px;line-height:1.55}
+.stations button>span:first-child{display:grid}.stations button:hover{background:var(--paper)}.stations [aria-pressed=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
+.stations button>span:last-child{font-size:13px;flex-shrink:0;color:var(--muted)}.stations button>span.passNode{color:var(--teal);font-weight:600}
+#quickHost,#quickSecond{max-width:100%;width:100%;min-height:43px}
+@media(max-width:1080px){
+ .benchGrid{padding:19px 22px;gap:16px;grid-template-columns:1.18fr 1fr}.dialCell{padding:12px 15px}.dialCell b{font-size:23px}
+ #smallOptions{display:block}#smallOptions #testDirection{margin-bottom:15px}#smallOptions #smallBudget{margin-top:10px}
+ .ugshell .mm .hero .stat b{font-size:13px}.ugshell .mm .hero .stat{gap:6px}
+ .ugshell .mm .hero .stat b{white-space:normal}.ugshell .mm .hero .stat small{font-size:12px}
+}
+@media(max-width:850px){
+ .benchHead{padding:12px 14px}.benchGrid{grid-template-columns:minmax(260px,1fr) minmax(230px,1fr);gap:16px;padding:16px}
+ .histTools .seg{width:100%;display:grid;grid-template-columns:repeat(5,1fr)}.histTools .seg button{min-height:42px;padding:5px;font-size:13px}
+ #historyStats b{font-size:17px}.dialCell{padding:11px}.dialCell b{font-size:21px}.dialCell canvas{height:32px}
+ .dialMetrics{gap:9px}.dialCenter{inset:35% 5% 0}#dialValue{font-size:12cqw}#dialAlt,#dialLabel,#dialUnit{font-size:12px;margin-top:3px}
+ .phaseSteps{gap:9px}.phaseSteps span{font-size:12px}#dialSource{font-size:13px}
+ #dialUse{min-height:19px}.benchSetup{padding:16px}.histTools select{max-width:none;flex:1;min-width:0}
+}
+@media(max-width:675px){
+ .benchGrid{grid-template-columns:minmax(0,1fr);padding:11px 13px 15px;gap:12px}.benchHead{flex-wrap:wrap;gap:3px;padding:9px 10px}.benchHead #testModes{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}.ugshell #test .benchHead .seg button{font-size:13px;padding:6px 1px;min-height:42px}
+ #jumpHistory{display:none}.dialColumn #dialWrap{width:min(100%,355px)}.dialCenter{inset:36% 3% 0}.dialColumn .srow{margin-top:9px;gap:5px}.dialMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dialCell{padding:9px 11px;border-radius:11px}.dialCell label,.dialCell p,.dialCell .row span{font-size:12px}
+ .dialCell.rdown,.dialCell.rup{grid-column:auto}.dialCell canvas{height:34px}.dialCell b{font-size:20px}.dialCell small{font-size:12px;margin-left:4px}.dialCell .row{gap:4px}
+ .dialCell .row span{font-size:11px}.dialCell>div{font-variant-numeric:tabular-nums}.dialCell .row{min-height:19px}.dialCell label{margin:0}
+ .benchSetup{padding:15px 13px}#smallOptions .destinations{gap:8px}#smallOptions #upPicker,#smallOptions #downPicker{min-height:42px}
+ #historyStats{grid-template-columns:repeat(2,1fr);gap:11px 7px}
+ #historyStats>div{padding:3px 8px 3px 11px}#historyStats>div:nth-child(odd){padding-left:0;border:0}
+ #historyVisual{height:163px}.histTools{gap:7px}.histTools .seg{gap:2px;grid-template-columns:1.15fr .8fr .8fr .87fr 1.6fr}.ugshell .histTools .seg button{font-size:12px;padding:5px 1px}.histTools select,#historyHost{width:46%;max-width:49%;font-size:13px;min-height:44px}.ugshell .mm .hero .stat{grid-template-columns:repeat(2,1fr);gap:10px 12px}
+ .ugshell .mm .hero .stat>span{display:flex;flex-direction:row;align-items:baseline;gap:6px;flex-wrap:wrap}.ugshell .mm .hero .stat>span:last-child{align-items:baseline}
+ .ugshell .mm .hero .stat small,.ugshell .mm .hero .stat b{line-height:1.4}.ugshell .mm .hero .stat b{font-size:13px}.ugshell .mm #range5{gap:2px}.ugshell .mm .hero #range5 button{font-size:12px;padding-inline:0;min-height:42px}
+ .ugshell .mm .graph{min-height:131px}.ugshell .mm .coverNote{margin-top:10px;font-size:12px;line-height:1.6}
+}
+@media(max-width:380px){.dialColumn #dialWrap{width:min(100%,297px)}.dialCell b{font-size:18px}.dialCell small{font-size:11px}.phaseSteps{gap:12px}#dialLabel{font-size:11px}.dialCenter{inset:34% 1% 0}#dialUnit,#dialAlt{font-size:11px}.dialCell{padding:8px}.dialCell .row span{font-size:10px}.histTools select{font-size:12px}.ugshell .mm .hero .stat>span{display:grid;gap:3px}.ugshell .mm .hero .stat>span:last-child{justify-items:start}}
+@media(prefers-color-scheme:dark){
+ #bench{--tone:#79e6d4;--wash:#103c45;--wash2:#202e48;--glow:#42d6ba25}
+ #bench[data-stage=up]{--tone:#cfb7ff;--wash:#352a52;--wash2:#412641;--glow:#936eff36}
+ #bench[data-stage=down]{--tone:#66cdff;--wash:#133d54;--wash2:#143343;--glow:#5fc4ee30}
+ .dialCell.rdown b{color:#69d2ff}.dialCell.rup b,#historyFocus b{color:#cfb4ff}.ugshell .dialColumn .action:not(.secondary){color:#182938}
+ .benchGrid:before{opacity:.12}.ugshell .mm #range5 button[aria-pressed=true]{background:#aeecdb;color:#0f3d38}
+}
+@media(prefers-reduced-motion:reduce){.dialCell,.benchGrid{transition:none}}
+
+.accessOnly{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+#compactNodes{display:flex;align-items:center;justify-content:flex-start;gap:12px;background:var(--bg);padding:12px 23px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#compactNodes select{min-height:44px;font-size:14px;border-radius:10px;color:var(--ink);border-color:var(--line);background:var(--paper)}
+.stationChoice{display:flex;gap:10px;align-items:center;min-width:0;max-width:385px;min-height:44px;padding:7px 12px;border:1px solid var(--line);color:var(--ink);border-radius:10px;font-weight:600;flex:1 1 210px;text-align:left}
+.stationChoice:hover{border-color:var(--tone);background:var(--paper)}
+.stationChoice span:nth-child(2){flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.stationChoice span:last-child{color:var(--tone);font-size:19px;line-height:1}
+.stationChoice b{color:var(--teal);font-size:13px;white-space:nowrap;font-weight:580}
+#latencyQuick{padding:6px 15px;border:1px solid var(--line);border-radius:10px;min-height:44px}
+#pingProgress{padding:9px 23px}
+.ugshell .mm .hero .seg:focus-within button:focus-visible{outline-color:#8df7e2}
+.ugshell #test .benchSetup label.nodeSelect{display:block}
+@media(max-width:720px){
+ #compactNodes{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ #benchDirection{grid-column:1;grid-row:1;width:100%;padding:6px 10px}
+ #latencyQuick{grid-row:1;grid-column:2}
+ #compactNodes .stationChoice{grid-column:1/-1;width:100%;max-width:none;padding:5px 10px;min-height:42px;font-size:14px}
+ .stationChoice b{font-size:12px}#pingProgress{padding:8px 14px}
+ #test .barhead .small{display:none}
+}
+
+
+.ugshell .mm .graph{min-height:188px}
+#compactNodes .selectorInline{min-width:0;display:flex;align-items:center;flex:0 1 auto}
+#compactNodes .selectorInline select{min-width:0;max-width:240px;cursor:pointer}
+#compactNodes .selectorInline[hidden],#smallOptions select[hidden],#smallOptions #mirrorCount[hidden]{display:none!important}
+#smallOptions{display:flex;gap:9px 18px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:0}.destinations{flex:1;align-items:center;gap:3px 14px;min-width:min(250px,100%)}
+#smallOptions #smallBudget{font-size:13px;margin:0}#smallOptions #regionHint,#smallOptions #mirrorHelp{margin-top:0;line-height:1.6}
+#test .benchSetup{padding-block:14px}
+@media(max-width:720px){
+ #compactNodes .selectorInline{grid-column:1/3}
+ #compactNodes .selectorInline select{width:100%;max-width:100%;font-size:14px}
+ .ugshell .mm .graph{min-height:158px}
+ #smallOptions #smallBudget{font-size:12px}
+ .ugshell .mm .hero .stat b{font-size:13px}
+ #test .benchSetup{padding-block:11px}
+}
+

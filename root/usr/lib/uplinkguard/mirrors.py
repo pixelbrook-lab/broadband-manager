@@ -13,6 +13,8 @@ SOURCES=(
     ('tencent','腾讯云','mirrors.cloud.tencent.com','云服务商'),
     ('huawei','华为云','mirrors.huaweicloud.com','云服务商'),
     ('volces','火山引擎','mirrors.volces.com','云服务商'),
+    ('netease','网易 163','mirrors.163.com','云服务商'),
+    ('ctyun','天翼云','mirrors.ctyun.cn','云服务商'),
     ('aliyun','阿里云','mirrors.aliyun.com','云服务商'),
     ('sau','沈阳航空航天大学','mirrors.sau.edu.cn','东北'),
     ('hit','哈尔滨工业大学','mirrors.hit.edu.cn','东北'),
@@ -23,8 +25,12 @@ SOURCES=(
     ('ustc','中国科学技术大学','mirrors.ustc.edu.cn','华东'),
     ('sjtu','上海交通大学','mirror.sjtu.edu.cn','华东'),
     ('nju','南京大学','mirrors.nju.edu.cn','华东'),
+    ('njtech','南京工业大学','mirrors.njtech.edu.cn','华东'),
+    ('zju','浙江大学','mirrors.zju.edu.cn','华东'),
     ('sdu','山东大学','mirrors.sdu.edu.cn','华东'),
     ('qlu','齐鲁工业大学','mirrors.qlu.edu.cn','华东'),
+    ('ha','河南教育网','mirrors.ha.edu.cn','华中与华南'),
+    ('hust','华中科技大学','mirrors.hust.edu.cn','华中与华南'),
     ('nyist','南阳理工学院','mirror.nyist.edu.cn','华中与华南'),
     ('sysu','中山大学','mirror.sysu.edu.cn','华中与华南'),
     ('sustech','南方科技大学','mirrors.sustech.edu.cn','华中与华南'),
@@ -33,8 +39,8 @@ SOURCES=(
     ('nwafu','西北农林科技大学','mirrors.nwafu.edu.cn','西北'),
     ('lzu','兰州大学','mirror.lzu.edu.cn','西北'),
 )
-LOOKUP={key:{'id':key,'name':name,'host':host,'group':area,'mib':2 if key=='aliyun' else 8} for key,name,host,area in SOURCES}
-PRIORITY=('tencent','sau','ustc','huawei','hit','bfsu','volces','sjtu','nju','sdu','pku','qlu','iscas','tuna','sysu','cqupt','lzu','sustech','nyist','xjtu','nwafu','aliyun')
+LOOKUP={key:{'id':key,'name':name,'host':host,'group':area,'mib':{'aliyun':2,'zju':1,'njtech':1,'hust':1}.get(key,8)} for key,name,host,area in SOURCES}
+PRIORITY=('tencent','sau','ustc','huawei','hit','bfsu','volces','sjtu','nju','sdu','pku','qlu','iscas','tuna','sysu','cqupt','lzu','sustech','nyist','xjtu','nwafu','netease','ctyun','ha','aliyun','njtech','zju','hust')
 assert len(LOOKUP)==len(SOURCES)==len(PRIORITY) and set(PRIORITY)==set(LOOKUP)
 def validate(key,direction):
     ensure(type(key)==str and (key=='auto' or key in LOOKUP),'下载镜像不在列表中，请刷新页面')

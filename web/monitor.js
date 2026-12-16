@@ -1,6 +1,6 @@
-let seconds=300,bucket=0,points=[],active=-1,lastRead=0,stale=false,quickTimer,trialTimer,renderPlan=false;
+let seconds=86400,bucket=0,points=[],active=-1,lastRead=0,stale=false,quickTimer,trialTimer,renderPlan=false;
 const unit=v=>Number.isFinite(v)?Number(v).toFixed(2)+' Mbps':'—';
-const clock=n=>ts(D.now+n).slice(-8);
+
 const off=()=>!D||stale||!D.online||!D.sample_ok;
 const offDevices=()=>!D||stale||D.deviceError||D.now-(D.device_time||0)>100;
 const humanAge=(n)=>n<0?'时钟待核对':n<60?'刚刚':n<3600?Math.floor(n/60)+' 分钟前':n<86400?Math.floor(n/3600)+' 小时前':Math.floor(n/86400)+' 天前';
@@ -36,36 +36,9 @@ function showBudget(){
    text('spanNote',$('spanNote').textContent+' 按最近一分钟速率、不扣除滚出窗口的旧量，最快约 '+Math.max(1,Math.ceil(x.time/60))+' 分钟触及'+['一级','二级','三级','紧急'][x.i]+'线。')
  }
 }
-function setRange(n){
- if(!D)return;
- seconds=n;mark('range5','range',seconds);
- const past=D.rateGraph||[],ok=!off();let v=0,period=0;
- points=[];
- for(let i=0;i<past.length;i++){
-  const a=past[i],prev=past[i-1];
-  if(a[0]<D.now-n||a[0]>D.now)continue;
-  if(a[1]==null||!prev||a[0]-prev[0]>18){points=[];v=0;period=0;if(a[1]==null)continue}
-  points.push([a[0]-D.now,a[1]]);
-  if(prev&&a[0]-prev[0]<=18&&a[1]!=null){
-    const sec=a[0]-Math.max(prev[0],D.now-n);
-    v+=Math.max(0,sec)*a[1];period+=Math.max(0,sec)
-  }
- }
- if(!ok)points=[];
- active=Math.min(active,points.length-1);
- const complete=period>=n-1;
- text('avgLabel',complete?n/60+' 分钟平均':'已采样平均');
- text('avg',points.length&&period?unit(v/period):'—');text('peak',points.length?unit(Math.max(...points.map(v=>v[1]))):'—');
- show('gap',!points.length);show('plot',points.length>0);$('graph').tabIndex=points.length?0:-1;
- $('graph').setAttribute('role',points.length?'slider':'group');
- $('graph').setAttribute('aria-label',points.length?'上行速率，方向键查看采样点':'等待采集恢复');
- for(const attr of ['aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext'])$('graph').removeAttribute(attr);
- if(points.length){$('graph').setAttribute('aria-valuemin','1');$('graph').setAttribute('aria-valuemax',points.length)}
- plot()
-}
 function quickState(){
  clearTimeout(quickTimer);if(!D||!host.isConnected||tab!=='home')return;
- const rest=Math.max(0,Math.ceil((D.last[0]?.ended||0)+15-stampTime()));
+ const rest=Math.max(0,Math.ceil((D.last_test_time||D.last[0]?.ended||0)+15-stampTime()));
  $('quick').disabled=!!(off()||D.trial||(!D.testing&&rest));
  html('quick',symbol('speed')+(D.testing?'查看测试进度':rest?rest+' 秒后可再测':'测一次上行'));
  if(rest)quickTimer=setTimeout(quickState,1000)
@@ -83,7 +56,7 @@ function home(){
  text('evidence',stale?'当前占用和保护状态未知，旧记录仍可查看。':b.detail||'');
  text('upStatus',stale?'历史记录':D.testing?'检测中':!t?'待检测':b.state==='warn'?'需要留意':b.state==='error'?'待检查':b.baseline?'已设参考':'上次结果');
  $('upStatus').className='badge '+(stale?'off':b.state==='warn'||b.state==='error'?'caution':'');
- text('cap',stale||!D.online?'未知':rate((D.sqm||{}).upload??limit));text('today',stale?'—':gb(D.amount[2])+' GB');
+ text('cap',stale||!D.online?'未知':rate((D.sqm||{}).upload??limit));text('today',stale?'—':D.amount[0]>=D.cfg.hour*1e9?'已达到':gb(D.cfg.hour*1e9-D.amount[0])+' GB');
  const hot=sortedRows('recent'),total=sum(hot.map(v=>v.v));
  text('what',p.mac&&!stale?'保护对象':'近 5 分钟设备占比');text('who',stale?'未知':p.mac?D.targetName||'已识别设备':total?hot[0].n+' · '+(hot[0].v*100/total).toFixed(1)+'%':'暂无样本');
  $('policyStrip').className='strip'+(stale?' neutral':D.stage||D.problem?' warn':'');
@@ -100,21 +73,14 @@ function home(){
  text('healthMessage',join(note));show('healthMessage',!!note.length);
  showRank();showBudget();setRange(seconds);quickState()
 }
-onButtons('range5','range',k=>{active=-1;setRange(+k)});
+onButtons('range5','range',k=>{active=-1;try{localStorage.setItem(savedSpan,k)}catch(e){}setRange(+k)});
 onButtons('deviceBucket','sort',k=>{bucket=+k;showRank()});
 $('whoLink').onclick=()=>{sub='devices';$('devSort').value='recent';page('usage')};
-$('seeUploads').onclick=()=>{page('test');$('upHistory').scrollIntoView({block:'nearest'})};
+$('seeUploads').onclick=()=>{page('test');if(D.last_upload){$('historyKind').value=D.last_upload.kind==='full'?'full':D.last_upload.profile||'normal';updateHistoryPlot()}goTrend()};
 $('quick').onclick=()=>{
- if(D.testing){page('test');$('result').scrollIntoView({block:'nearest'});return}
+ if(D.testing){page('test');$('bench').scrollIntoView({block:'start'});return}
  if(off()||D.trial)return;
- modal('只测上行',blank('软路由本机发起。默认使用昆山杜克大学，不发送下载测速载荷。')+
-  '<label class="lab">检测方式<select id="quickProfile"><option value="normal">自适应短测 · 低于 29 MiB</option><option value="micro">微量预检 · 256 KiB</option><option value="compare">昆山和香港双站 · 共 1 MiB</option></select></label>'+
-  '<div class="tip" id="quickAdvice"></div>'+blank('用量计入家庭公网统计，短测包含建连开销。未主动选择双站时不联系香港节点。'),'确认测速',async()=>{
-   const p=$('quickProfile').value;if(off()||D.trial)throw new Error('状态已变化，请刷新后重试');
-   await control('test',{kind:'small',direction:'up',mirror:'auto',profile:p,upload:'duke',second:p==='compare'?'cmhk':'',confirm_region:p==='compare',confirm:true},'上行检测已启动')
- });
- const note=()=>text('quickAdvice',join([D.busy_line?'家庭负载较高，建议空闲时再测。':'',D.stage?'当前有保护，路由器速度不代表终端速度。':'',$('quickProfile').value==='compare'?'选定后会向中国移动香港发送 512 KiB 测试数据，两站顺序执行。':$('quickProfile').value==='micro'?'只验证能否完整上传，不估算带宽峰值。':'先进行 256 KiB 预检，再按速度分配正式样本。']));
- $('quickProfile').onchange=note;note()
+ quickDialog()
 };
-$('how').onclick=()=>modal('怎样判断上行异常',blank('实时上行是全家此刻的发送量，空闲时接近零很常见。实测速率是指定站点的历史结果，不能直接代表现在的上限。')+blank('先看 SQM 基础上限、动态保护对象、最近设备和采样时间。正常时可以在测速记录里选取同条件样本作为个人参考。')+blank('单站慢可能是节点或路径问题。空闲时换时段复测，必要时再做双站对比。香港路径跨区域，不能把任一结果直接认作运营商限速。'),'关闭');
+$('how').onclick=()=>modal('怎样判断上行异常',blank('实时上行是全家此刻的发送量，空闲时接近零很常见。实测速率是指定站点的历史结果，不能直接代表现在的上限。')+blank('先看 SQM 基础上限、动态保护对象、最近设备和采样时间。正常时可以在测速记录里选取同条件样本作为个人参考。')+blank('单站慢可能是节点或路径问题。空闲时换时段复测，必要时再做双站对比。跨区域路径受路由影响，不能把任一结果直接认作运营商限速。'),'关闭');
 

@@ -1,24 +1,25 @@
 <div class="ugshell">
 @@NAV@@
 <main class="wrap">
-<div id="alert" class="tip caution" role="alert" hidden></div>
+<div id="alert" class="tip caution" role="alert" hidden></div><button id="retryState" hidden class="textbtn">重新读取状态</button>
 <div id="toast" class="tip" role="status" hidden></div>
 <div class="tip caution" id="trialBox" hidden><div class="row"><b id="trialText"></b><div class="cluster"><button class="action secondary" id="revert">立即恢复</button><button class="action" id="persist">确认保存</button></div></div><p id="trialHelp"></p></div>
 <section id="home" class="mm"><div class="timeRow"><span class="key sub"><span data-icon="eye" class="key"></span><b id="stamp">等待状态</b><span class="sep">/</span><span id="origin"></span></span><small><span id="currentDown"></span></small></div>
 <div id="healthMessage" class="notice" role="status" hidden></div>
 <div class="top">
 <article class="hero" aria-labelledby="current">
-<div class="row"><h2 class="key" id="current" data-icon="upload">全家上行占用</h2><div id="range5" class="seg" role="group" aria-label="曲线范围"><button data-range="60">1 分</button><button data-range="300">5 分</button><button data-range="600">10 分</button></div></div>
+<div class="row"><h2 class="key" id="current" data-icon="upload">全家上行占用</h2><button id="peakToggle" type="button" aria-pressed="true" title="切换秒级峰值">峰值标记</button></div>
+<div id="range5" class="seg" role="group" aria-label="曲线范围"><button data-range="600">10分钟</button><button data-range="3600">1小时</button><button data-range="21600">6小时</button><button data-range="86400" aria-pressed="true">24小时</button><button data-range="259200">3天</button><button data-range="604800">1周</button></div>
 <div class="metric"><strong class="num score" id="rate">—</strong><span class="unit">Mbps</span><small class="alt" id="altUnit"></small></div>
 <figure class="graph" id="graph" role="slider" tabindex="0" aria-label="上行速率，方向键逐个查看采样点"><canvas id="plot" aria-hidden="true"></canvas><div id="tip" class="tooltip" hidden></div><p class="empty" id="gap" hidden>未取得新的采样，请先检查采集服务。</p></figure>
-<div class="stat"><span><small id="avgLabel">5 分钟平均</small><b id="avg" class="num"></b></span><span><small>区间峰值</small><b class="num" id="peak"></b></span><span><small>动态保护</small><b id="guard5">—</b></span></div>
+<div class="stat"><span><small id="avgLabel">区间均速</small><b id="avg" class="num"></b></span><span><small id="peakLabel">采样峰值</small><b class="num" id="peak"></b></span><span><small id="spanUsed">24 小时上传</small><b id="chartBytes"></b></span><span><small>动态保护</small><b id="guard5">—</b></span></div><p id="coverageNote" class="coverNote"></p>
 </article>
 <aside aria-labelledby="resultTitle"><div class="row"><h2 id="resultTitle">上次上行实测</h2><span id="upStatus" class="badge caution">待检测</span></div>
 <div><div class="metric measured"><strong id="measured" class="score num">—</strong><span class="unit">Mbps</span></div><p class="sub" id="measuredInfo">尚无上传测试</p></div>
 <p class="reason"><b id="assessment"></b><span id="evidence"></span></p>
 <div class="op"><button class="action" id="quick" data-icon="speed" >测一次上行</button><button class="secondary" id="seeUploads">查看记录</button></div>
 </aside></div>
-<section class="strip" id="policyStrip" aria-label="本机上行限制"><div class="block"><small>基础上传上限</small><strong id="cap" class="num">—</strong></div><div class="block"><small>近 24 小时上传</small><strong id="today" class="num"></strong></div><div class="block"><small id="what">近 5 分钟设备占比</small><strong id="who"></strong></div><button class="link" data-page="rules" data-icon="sliders">看规则</button></section>
+<section class="strip" id="policyStrip" aria-label="本机上行限制"><div class="block"><small>基础上传上限</small><strong id="cap" class="num">—</strong></div><div class="block"><small>距 1 小时保护线</small><strong id="today" class="num"></strong></div><div class="block"><small id="what">近 5 分钟设备占比</small><strong id="who"></strong></div><button class="link" data-page="rules" data-icon="sliders">看规则</button></section>
 <div class="lower">
 <article><div class="row"><button class="link rankLink" data-page="usage" id="whoLink">谁在上传</button><div class="seg" id="deviceBucket" role="group" aria-label="设备统计范围"><button data-sort="0">近 5 分钟</button><button data-sort="1">本月</button></div></div>
 <div class="ranklist" id="rank5"></div><p id="devicesNote" class="foot"></p></article>
@@ -64,35 +65,53 @@
 <div id="events" class="usection box" hidden><div class="row"><h2>保护与测速记录</h2><button id="reloadEvents" class="textbtn">刷新</button></div><div id="eventRows"></div></div>
 </section>
 <section id="test" hidden>
-<article class="box statsBox"><div class="row"><h2>上传能力历史</h2><button id="exportTests" class="textbtn">导出检测报告</button></div>
-<div id="upHistory"></div><p id="reference" class="small spaced-sm"></p><div class="row"><button id="chooseRef" class="textbtn">设定健康参考</button><button id="clearRef" class="textbtn">清除参考</button></div>
-</article>
-<div class="row barhead"><div><h2>先选你想查的问题</h2><p class="small">由软路由发起，结果不代表手机 Wi-Fi 速度。测试期间的公网流量照常累计。</p></div><span class="chip offline" id="testTag"></span></div>
-@@TESTMODES@@
-<div class="two equal spaced"><article class="box"><div class="row"><h2 id="testTitle">线路体检</h2><span class="chip" id="cost"></span></div>
-<p class="plain" id="testDesc"></p>
+<div class="row barhead"><div><h2>网络测速</h2><p class="small">软路由直连 · 手动触发 · 计入公网用量</p></div><span class="chip offline" id="testTag"></span></div>
+<article class="box bench" id="bench" data-stage="up">
+<div class="benchHead">@@TESTMODES@@<button id="jumpHistory" class="textbtn">查看上传趋势</button></div>
+<div id="compactNodes">
+<label class="accessOnly" for="benchDirection">测速方向</label>
+<select id="benchDirection"><option value="up">只测上传</option><option value="down">只测下载</option><option value="both">双向测速</option></select>
+<button class="stationChoice" id="selectDown" aria-haspopup="dialog" aria-label="选择下载镜像"></button><button class="stationChoice" id="selectUp" aria-label="选择上传节点" aria-haspopup="dialog"></button>
+<label id="sampleLine" class="selectorInline"><span class="accessOnly">样本规格</span><select id="profile"><option value="normal">自适应短测</option><option value="micro">微量预检 · 256 KiB</option><option value="compare">双站对比 · 共 1 MiB</option></select></label><label id="secondLine" class="selectorInline" hidden><span class="accessOnly">对照站</span><select id="secondNode"></select></label><button class="textbtn" id="latencyQuick">测延迟</button>
+</div><p id="pingProgress" class="small" hidden></p>
+<div class="benchGrid"><div class="dialColumn">
+<div class="phaseSteps"><span id="phasePing">01　延迟</span><span id="phaseDown">02　下载</span><span id="phaseUp">03　上传</span></div>
+<div id="dialWrap"><canvas id="dial" aria-hidden="true"></canvas><div class="dialCenter"><strong id="dialValue">—</strong><span id="dialUnit">Mbps</span><div id="dialAlt"></div><b id="dialLabel">准备就绪</b></div></div>
+<p id="dialSource"></p><p id="dialUse" class="small"></p>
+<div class="srow"><button class="action" id="run"><i data-icon="speed"></i>开始体检</button><button class="action secondary" id="cancel" hidden>停止测试</button><span class="small" id="testTime"></span></div>
+</div><div class="dialMetrics">
+<div class="dialCell latency"><label>空闲延迟</label><div><b id="meterPing">—</b><small>ms</small></div></div>
+<div class="dialCell jitter"><label>抖动</label><div><b id="meterJitter">—</b><small>ms</small></div></div>
+<div class="dialCell rdown" id="cellDown"><div class="row"><label>下载</label><span id="tagDown"></span></div><div><b id="meterDown">—</b><small>Mbps</small></div><p id="convertDown"></p><canvas id="lineDown" aria-hidden="true"></canvas></div>
+<div class="dialCell rup" id="cellUp"><div class="row"><label>上传</label><span id="tagUp"></span></div><div><b id="meterUp">—</b><small>Mbps</small></div><p id="convertUp"></p><canvas id="lineUp" aria-hidden="true"></canvas></div>
+</div></div>
+<div class="benchSetup"><div class="row" id="setupHeadline"><h2 id="testTitle">小流量测速</h2><span class="chip" id="cost"></span></div><p class="plain" id="testDesc"></p>
 <div id="smallOptions" hidden>
-<div class="seg" id="testDirection" role="group" aria-label="测速方向">
-<button data-dir="both" aria-pressed="true">双向测速</button><button data-dir="down" aria-pressed="false">只测下载</button><button data-dir="up" aria-pressed="false">只测上传</button>
-</div>
-<div id="downloadOptions">
-<div class="row"><label for="mirror">下载镜像</label><small id="mirrorCount"></small></div>
-<select id="mirror" aria-describedby="mirrorHelp"></select>
+
+<div class="destinations"><div id="downloadOptions">
+<small id="mirrorCount" hidden></small>
+<select id="mirror" aria-label="下载镜像" hidden></select>
 <p id="mirrorHelp" class="small"></p>
 </div>
 <div id="uploadOptions">
-<label class="row lab">上传站<select id="upNode"><option value="duke">昆山杜克大学</option><option value="cmhk">中国移动香港</option></select></label>
-<label id="sampleLine" class="row lab spaced-sm">样本规格<select id="profile"><option value="normal">自适应短测</option><option value="micro">微量预检 · 256 KiB</option><option value="compare">双站对比 · 共 1 MiB</option></select></label>
+<select id="upNode" aria-label="上传站" hidden></select>
+
 <p class="small spaced-sm" id="regionHint"></p></div>
-<p class="small" id="smallBudget" aria-live="polite"></p>
+</div><p class="small" id="smallBudget" aria-live="polite"></p>
 </div>
 <div id="fullOptions" hidden>
 <label class="lab spaced-sm">完整测速节点<select id="node"><option value="30852">昆山杜克大学 · 30852</option><option value="0">Ookla 自动选择，可能跨境</option></select></label>
 <label class="checkline"><input type="checkbox" id="cal">单次千兆升级校准</label>
 <div class="tip caution" id="calInfo" hidden></div></div>
-<div class="srow"><button class="action" id="run"><i data-icon="speed"></i>开始体检</button><button class="action secondary" id="cancel" hidden>停止测试</button><span class="small" id="testTime"></span></div>
-<div id="result" class="spaced"></div></article>
-<article class="box">
+</div>
+</article>
+<article class="box statsBox" id="trendCard"><div class="row"><h2>上传能力历史</h2><button id="exportTests" class="textbtn">导出检测报告</button></div>
+<div class="histTools">
+<div class="seg" id="filterRange" role="group" aria-label="历史日期"><button data-hspan="1">24小时</button><button data-hspan="3">3天</button><button data-hspan="7">1周</button><button data-hspan="30">30天</button><button data-hspan="0">已加载全部</button></div>
+<select id="historyKind" aria-label="测速类型"><option value="normal">常规短测</option><option value="micro">微量预检</option><option value="compare">双站对比</option><option value="full">完整测速</option></select><select id="historyHost" aria-label="历史上传站"></select></div>
+<div id="upHistory"><div id="historyStats"></div><div id="historyVisual" role="slider" tabindex="0" aria-label="上行历史，方向键切换记录"><canvas id="historyCanvas" aria-hidden="true"></canvas></div><div id="historyFocus"></div><p id="historyHint" class="small"></p></div><p id="reference" class="small spaced-sm"></p><div class="row"><button id="chooseRef" class="textbtn">设定健康参考</button><button id="clearRef" class="textbtn">清除参考</button></div>
+</article>
+<div class="two equal spaced"><article class="box"><div id="result"></div></article><article class="box">
 <div id="recentMirrors" hidden>
 <div class="row"><h2>最近的镜像测速</h2><small>按测试时间排列</small></div>
 <div id="recentSites"></div><p class="small" id="recentNote"></p>

@@ -3,7 +3,7 @@ import hashlib,collections, contextlib, datetime as dt, ipaddress, json, math, o
 import sqlite3, subprocess, tempfile, time
 from pathlib import Path
 
-VERSION='2.0.0-2'
+VERSION='2.1.0-2'
 RUN=Path('/tmp/uplinkguard')
 DATA=Path('/etc/uplinkguard')
 def interface(name,default):
@@ -112,6 +112,7 @@ class Usage:
         self.db.execute('PRAGMA synchronous=NORMAL')
         self.db.execute('PRAGMA wal_autocheckpoint=128')
         self.db.executescript("""
+        CREATE TABLE IF NOT EXISTS uplink_peaks(m INTEGER PRIMARY KEY,value REAL NOT NULL,at INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS traffic(m INTEGER PRIMARY KEY,tx INTEGER,rx INTEGER,seconds INTEGER);
         CREATE TABLE IF NOT EXISTS hourly(h INTEGER PRIMARY KEY,tx INTEGER,rx INTEGER,seconds INTEGER);
         CREATE TABLE IF NOT EXISTS daily(d TEXT PRIMARY KEY,tx INTEGER,rx INTEGER,seconds INTEGER);
@@ -120,6 +121,7 @@ class Usage:
         CREATE TABLE IF NOT EXISTS info(k TEXT PRIMARY KEY,v TEXT);
         CREATE TABLE IF NOT EXISTS tests(ts INTEGER PRIMARY KEY,body TEXT);
         """)
+        self.peaks={}
         self.buf=collections.defaultdict(lambda:[0,0,0]);self.hostbuf=collections.defaultdict(lambda:[0,0])
         self.recent={a[0]:a[1] for a in self.db.execute('select m,tx from traffic where m>=?',(int(time.time())//60-10100,))}
         self.minutes=set(self.recent)
@@ -159,10 +161,15 @@ class Usage:
     def coverage(self,ts):
         m=int(ts)//60
         return [sum(1 for k in self.minutes if m-n<k<=m) for n in SLOTS]
+    def peak(self,ts,rate):
+        if not isinstance(rate,(int,float)) or not math.isfinite(rate) or rate<0:return
+        m=int(ts)//60
+        if m not in self.peaks or self.peaks[m][0]<rate:self.peaks[m]=(rate,int(ts))
     def device(self,ts,key,tx,rx):
         b=self.hostbuf[(int(ts)//3600,key)];b[0]+=tx;b[1]+=rx
     def flush(self,ts,extra=None):
         with self.db:
+            self.db.executemany('INSERT INTO uplink_peaks VALUES(?,?,?) ON CONFLICT(m) DO UPDATE SET value=excluded.value,at=excluded.at WHERE excluded.value>uplink_peaks.value',[(k,*v) for k,v in self.peaks.items()])
             for m,(tx,rx,s) in self.buf.items():
                 for table,col,k in (('traffic','m',m),('hourly','h',m//60),('daily','d',day(m*60))):
                     self.db.execute('INSERT INTO '+table+' VALUES(?,?,?,?) ON CONFLICT('+col+') DO UPDATE SET tx=tx+excluded.tx,rx=rx+excluded.rx,seconds=seconds+excluded.seconds',(k,tx,rx,s))
@@ -170,10 +177,10 @@ class Usage:
             self.put('checkpoint',self.last);self.put('origin',self.origin)
             for k,v in (extra or {}).items():self.put(k,v)
             if ts-self.prune>=3600:
-                for table,col,cut in [('traffic','m',int(ts)//60-30*1440),('hourly','h',int(ts)//3600-180*24),('devices','h',int(ts)//3600-180*24),('daily','d',day(ts-366*86400)),('events','ts',ts-366*86400),('tests','ts',ts-366*86400)]:
+                for table,col,cut in [('uplink_peaks','m',int(ts)//60-30*1440),('traffic','m',int(ts)//60-30*1440),('hourly','h',int(ts)//3600-180*24),('devices','h',int(ts)//3600-180*24),('daily','d',day(ts-366*86400)),('events','ts',ts-366*86400),('tests','ts',ts-366*86400)]:
                     self.db.execute('delete from '+table+' where '+col+'<?',(cut,))
                 self.prune=ts
-        self.buf.clear();self.hostbuf.clear();self.last_flush=ts
+        self.peaks.clear();self.buf.clear();self.hostbuf.clear();self.last_flush=ts
         self.recent={k:v for k,v in self.recent.items() if k>=int(ts)//60-10100}
         self.minutes=set(self.recent)
     def graph(self,ts):

@@ -157,7 +157,7 @@ class MirrorTests(unittest.TestCase):
   self.assertTrue(set(M.LOOKUP)==set(M.PRIORITY))
   for name,meta in M.LOOKUP.items():
    self.assertRegex(name,r'^[a-z]+$');self.assertRegex(meta['host'],r'^[a-z0-9.-]+$')
-   self.assertIn(meta['mib'],(2,8))
+   self.assertIn(meta['mib'],(1,2,8))
    M.validate(name,'down')
   for key in [None,[],True,42,{},'https://example.invalid','../','auto ','','file:///aaa']:
     with self.assertRaises(ValueError):M.validate(key,'up')

@@ -3,7 +3,8 @@
 'require rpc';
 'require poll';
 
-const UGstatus=rpc.declare({object:'luci.uplinkguard',method:'status',params:[],reject:true});
+const UGstatus=rpc.declare({object:'luci.uplinkguard',method:'status',params:[],nobatch:true,reject:true});
+const UGmeter=rpc.declare({object:'luci.uplinkguard',method:'meter',params:[],nobatch:true,reject:true});
 const UGhistory=rpc.declare({object:'luci.uplinkguard',method:'history',params:['body'],reject:true});
 const UGcontrol=rpc.declare({object:'luci.uplinkguard',method:'control',params:['action','body'],reject:true});
 const UGcss=__STYLE__, UGmarkup=__HTML__;
@@ -32,7 +33,7 @@ return view.extend({
  const blank=s=>'<p class="plain">'+esc(s)+'</p>';
  __ICONS__
  root.querySelectorAll('[data-icon]').forEach(i=>i.insertAdjacentHTML('afterbegin',symbol(i.dataset.icon)));
- let D=null,pc=[],tab='home',sub='devices',grain=0,testKind=0,strict=0,editing=false,month='',prior=[],busy=false,refreshId=0,noticeTimer,seenTest=0,activeDialog=null;
+ let D=null,pc=[],tab='home',sub='devices',grain=0,testKind=1,strict=0,editing=false,month='',prior=[],busy=false,refreshId=0,noticeTimer,seenTest=0,activeDialog=null;
  const slots={wan:{i:23,follow:true},daily:{i:0}};
  function show(id,yes){$(id).hidden=!yes}
  function mark(id,key,value){for(const b of $(id).querySelectorAll('button[data-'+key+']'))b.setAttribute('aria-pressed',String(value)===b.dataset[key])}
@@ -64,7 +65,7 @@ return view.extend({
  function page(x){
     tab=x;for(const s of root.querySelectorAll('main>section'))s.hidden=s.id!==x;
     for(const b of root.querySelectorAll('nav button')){if(b.dataset.page===x)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
-    if(D){if(x==='home')home();if(x==='usage')usage(sub);if(x==='test'){tests(testKind);testLog()}if(x==='rules'){if(!editing)loadRules();showSqm();rulesData()}}
+    if(D){if(x==='home')home();if(x==='usage')usage(sub);if(x==='test'){tests(testKind);testLog();syncMeter()}else{clearTimeout(meterTimer);stopAnimation()}if(x==='rules'){if(!editing)loadRules();showSqm();rulesData()}}
     if(host.getBoundingClientRect().top<0)host.scrollIntoView({block:'start'})
  }
  root.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));
@@ -151,6 +152,7 @@ return view.extend({
  __MONITOR__
  __PLOT__
  __INTEGRATIONS__
+ __STUDIO__
  function deviceList(){
    const by=$('devSort').value,devices=D.devices.slice().sort((a,b)=>b[by]-a[by]);
    const canEdit=r=>/^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/.test(r.mac);
@@ -230,16 +232,17 @@ return view.extend({
     text('testDesc',desc[i]);show('testDesc',true);show('smallOptions',+i===1);show('fullOptions',+i===2);if(+i!==2)$('cal').checked=false;
     if(D)drawTest()
  }
- let direction='both',catalog='',records=[],recentMarkup='',countTimer,coolEnd=0,lastEnded=0;
+ let direction='up',catalog='',records=[],recentMarkup='',countTimer,coolEnd=0,lastEnded=0;
  function countDown(){
     clearTimeout(countTimer);
     if(!D||tab!=='test'||!host.isConnected)return;
-    const ended=(D.last[0]||{}).ended||0,now=performance.now();
+    const ended=D.last_test_time||(D.last[0]||{}).ended||0,now=performance.now();
     const until=now+Math.max(0,Math.min(15,ended+15-D.now))*1000;
     if(ended!==lastEnded){coolEnd=until;lastEnded=ended}
     else if(ended)coolEnd=Math.min(until,coolEnd);
     const rest=D.testing?0:Math.max(0,Math.ceil((coolEnd-now)/1000));
-    $('run').disabled=stale||!!D.trial||!D.online||!!D.testing||rest>0||(testKind===1&&!(D.mirrors||[]).length);
+    $('latencyQuick').disabled=stale||!!D.trial||!!D.testing||rest>0;
+   $('run').disabled=stale||!!D.trial||!D.online||!!D.testing||rest>0||(testKind===1&&!(D.mirrors||[]).length);
     text('testTime',D.testing?'可主动停止':rest?rest+' 秒后可再测':'两次测试间隔 15 秒');
     if(rest>0)countTimer=setTimeout(countDown,1000)
  }
@@ -264,12 +267,12 @@ return view.extend({
  const dirLabels={both:'双向测速',down:'只测下载',up:'只测上传'};
  const mib=n=>(Number(n)/1048576).toFixed(2).replace(/\.00$/,'')+' MiB';
  function catalogOptions(){
-    const rows=D.mirrors||[],key=JSON.stringify(rows);
+    const rows=D.mirrors||[],key=JSON.stringify([rows,D.node_times||{}]);
     if(key===catalog)return;
     const before=$('mirror').value,groups=new Map();
     for(const src of rows){
       if(!groups.has(src.group))groups.set(src.group,[]);
-      groups.get(src.group).push('<option value="'+esc(src.id)+'">'+esc(src.name)+(src.mib<8?' · '+src.mib+' MiB':'')+'</option>');
+      groups.get(src.group).push('<option value="'+esc(src.id)+'">'+esc(src.name)+esc(latencyLabel('down',src.id))+(src.mib<8?' · '+src.mib+' MiB':'')+'</option>');
     }
     html('mirror','<option value="auto">自动选择</option>'+Array.from(groups,([area,items])=>'<optgroup label="'+esc(area)+'">'+items.join('')+'</optgroup>').join(''));
     if(rows.some(m=>m.id===before))$('mirror').value=before;
@@ -282,28 +285,27 @@ return view.extend({
     const target=down?(sel?sel.name+'（仅此站）':'自动选站，失败时最多尝试 3 站'):'';
     const profile=direction==='up'?$('profile').value:'normal';
     const upload=up?$('upNode').value:'duke';
-    const second=profile==='compare'?(upload==='duke'?'cmhk':'duke'):'';
+    const second=profile==='compare'?(($('secondNode').value!==upload&&$('secondNode').value)||otherNode(upload)):'';
     const stations=[upload,second].filter(Boolean).map(k=>(D.uploads||[]).find(q=>q.id===k)?.name||(k==='duke'?'昆山杜克大学':'中国移动香港'));
     const budget=join([down?'下载最多 '+(sel?sel.mib:8)+' MiB':'',up?(profile==='compare'?'上传共 1 MiB':profile==='micro'?'上传 256 KiB':'上传低于 29 MiB'):'']);
     return {key:down?key:'auto',target,sel,down,up,budget,profile,upload,second,stations}
  }
  function drawSmall(){
-    catalogOptions();
+    catalogOptions();uploadOptions();
     const plan=smallPlan();
-    mark('testDirection','dir',direction);
     show('downloadOptions',plan.down);show('uploadOptions',plan.up);
     text('mirrorHelp',plan.sel?plan.sel.host+' · 只测此站，失败不切换':'失败时自动换站，最多 3 站共用一次下载额度。');
     text('smallBudget',plan.budget);
     show('sampleLine',direction==='up');
-    text('regionHint',plan.second?'依次向'+plan.stations.join('和')+'各传 512 KiB，包含香港路径，只用于对照。':plan.upload==='cmhk'?'将向香港节点发送测试载荷，跨区域结果仅供参考。':plan.profile==='micro'?'仅用于确认小样本能否上传，不代表带宽峰值。':'路由器发起，按服务端确认量计速。');
-    $('upNode').disabled=$('profile').disabled=!!D.testing;
-    text('testDesc',direction==='up'?'仅向上传测速站发送测试数据，按对端确认量计算。':desc[1]);
+    show('secondLine',plan.profile==='compare');
+    text('regionHint',plan.second?'依次向'+plan.stations.join('和')+'各传 512 KiB。跨区域结果只用于对照。':plan.upload!=='duke'?'已选跨区上传站。仅供路径对照，不能用于判断本地带宽上限。':plan.profile==='micro'?'仅确认小样本能否上传，结果含建连时间。':'路由器发起，按对端确认量计速。');
+    $('upNode').disabled=$('profile').disabled=$('secondNode').disabled=!!D.testing;
+    text('testDesc',direction==='up'?'更改样本规格和上传站。上行结果按对端确认量计算。':desc[1]);
     show('testDesc',direction!=='down');
     $('mirror').disabled=!!D.testing;
-    for(const b of $('testDirection').querySelectorAll('button'))b.disabled=!!D.testing;
+    show('testDesc',false);
  }
- onButtons('testDirection','dir',v=>{direction=v;drawTest()});
- $('mirror').onchange=$('upNode').onchange=$('profile').onchange=drawTest;
+ $('mirror').onchange=$('upNode').onchange=$('secondNode').onchange=$('profile').onchange=drawTest;
  function sampleDetails(r){
     if(r.kind!=='small'||!r.direction)return '';
     const list=r.mirror_failures||[];
@@ -344,11 +346,12 @@ return view.extend({
    const h=D.hardware,cal=$('cal').checked&&testKind===2;
    show('run',!D.testing);show('cancel',!!D.testing);
    show('calInfo',cal);
-   if(testKind===1)drawSmall();
+   show('setupHeadline',testKind!==1);show('compactNodes',testKind===1);if(testKind===1)drawSmall();
+   conciseNodes();
    text('calInfo','本次将下载上限从 '+rate(h.download)+' 临时调到 '+Math.min(2500,D.cfg.plan_down*1.1).toFixed(0)+' Mbps，结束后自动恢复。不会解除上传限制。');
    html('run',symbol('speed')+(cal?'确认校准':testKind===1?'开始'+({both:'双向测速',down:'下载测速',up:'上传测速'})[direction]:'开始'+labels[testKind]));
-   countDown();showRecent();
-   const last=D.testing||records.find(q=>q.kind===kinds[testKind]&&(testKind!==1||(direction==='up'?q.up!=null:direction==='down'?q.down!=null:(!q.direction||q.direction==='both'))))||(testKind===1&&direction==='up'?D.last_upload:D.last.find(q=>q.kind===kinds[testKind]));
+   countDown();showRecent();renderMeter();syncMeter();
+   const last=relevant();
    html('result',(D.testing||!last?'':'<p class="eyebrow">最近相关测试</p>')+displayTest(last));
    html('upgrade',[
     '当前套餐记录为 '+D.cfg.plan_down+'M 下行、'+D.cfg.plan_up+'M 上行。套餐改变后先到保护设置中更新。',
@@ -357,7 +360,7 @@ return view.extend({
    ].map((s,i)=>'<div><b>'+(i+1)+'</b><span>'+esc(s)+'</span></div>').join(''));
    const m=D.last.find(t=>t.kind==='full'&&t.state==='ok'&&t.calibration&&!t.changed&&t.down);
    text('calSuggestion',m?'最近一次下载校准结果 '+m.down+' Mbps。参考下载上限 '+Math.floor(Math.min(m.down,D.cfg.plan_down)*.93)+' Mbps，需结合其他节点和满载延迟复核。':'建议先做线路体检。升级千兆后，若日常速度仍卡在旧上限，可主动选择下载校准。');
-   if((D.last[0]||{}).started!==seenTest){seenTest=(D.last[0]||{}).started;testLog()}
+   if((D.last[0]?.started||0)!==seenTest){seenTest=(D.last[0]||{}).started;testLog()}
  }
  $('cal').onchange=drawTest;onButtons('testModes','t',tests);
  $('run').onclick=()=>{
@@ -367,9 +370,9 @@ return view.extend({
     if(i===1){
        const plan=smallPlan();
        body.mirror=plan.key;body.direction=direction;
-       Object.assign(body,{profile:plan.profile,upload:plan.upload,second:plan.second,confirm_region:!!plan.second||plan.upload==='cmhk'});
+       Object.assign(body,{profile:plan.profile,upload:plan.upload,second:plan.second,confirm_region:!!plan.second||plan.upload!=='duke'});
        const routes=[plan.down?'下载 · '+plan.target:'',plan.up?'上传 · '+plan.stations.join(' 和 '):''].filter(Boolean);
-       const descText=routes.map(blank).join('')+'<div class="tip">'+esc(plan.budget)+'</div>'+blank('短时测速包含建连时间，结果会受节点和线路影响。流量照常计入全家用量。');
+       const descText=routes.map(blank).join('')+(body.confirm_region?blank(regionInfo([plan.upload,plan.second])):'')+'<div class="tip">'+esc(plan.budget)+'</div>'+blank('短时测速包含建连时间，结果会受节点和线路影响。流量照常计入全家用量。');
        modal('确认'+dirLabels[direction]+'？',descText,'开始测速',()=>control('test',body,'测速已启动'));return
     }
     modal(cal?'确认临时提高下载上限？':'确认测速？',blank(desc[i])+(cal?'<div class="tip caution">'+esc($('calInfo').textContent)+'</div>':'')+blank('可能短暂影响其他人的网络体验，产生的流量照常统计。'),'开始',()=>control('test',body,'测速已启动'))
@@ -442,9 +445,11 @@ return view.extend({
  async function refresh(forced){
    const serial=++refreshId;
    try{
-      const state=check(await UGstatus());
-      if(serial!==refreshId&&!forced)return;
-      stale=Math.abs(Date.now()/1000-state.now)>55;lastRead=performance.now();
+      const state=check(await withTimeout(UGstatus(),7500));
+      if(serial!==refreshId)return;
+      const t=performance.now();
+      if(!D||state.now!==D.now||!lastProgress)lastProgress=t;
+      stale=t-lastProgress>20000;lastRead=t;
       D=state;
       const notes=[D.problem,D.deviceError,!D.watchdog?'保护看门狗尚未就绪':'',stale?'数据可能延迟，请核对电脑和路由器时钟':'',D.coverage[2]<1400?'记录还未覆盖完整 24 小时，未记录部分不会被估算。':''];
       text('alert',join(notes));show('alert',!!notes.some(Boolean));text('topState',stale?'数据延迟':D.online?'宽带在线':'离线');
@@ -454,19 +459,14 @@ return view.extend({
       if(tab==='usage'&&sub==='history')draw('wan');
       if(tab==='usage'&&sub==='bills')months();
       if(tab==='usage'&&sub==='pc'){const chosen=pcPicker();if(lastPcKey!==chosen?.id+'-'+chosen?.updated)loadPC(true)}
-      clockTrial()
+      clockTrial();show('retryState',stale)
    }catch(e){
-     stale=true;if(D){if(tab==='home')home();$('run').disabled=true;$('tryRates').disabled=true;$('persist').disabled=true}
+     if(serial!==refreshId)return;
+     stale=true;show('retryState',true);if(D){if(tab==='home')home();$('run').disabled=true;$('tryRates').disabled=true;$('persist').disabled=true}
      text('alert','数据暂不可用 · '+msg(e)+'。请稍后刷新或检查服务状态。');show('alert',true);text('topState','未取得状态')
    }
  }
- mount.querySelector('main').inert=true;
- const boot=async()=>{await refresh();mount.querySelector('main').inert=!D};
- const freshness=setInterval(()=>{
-    if(!host.isConnected){clearInterval(freshness);stopCode();return}
-    if(D&&!stale&&performance.now()-lastRead>20000){stale=true;text('topState','数据延迟');text('alert','超过 20 秒没有新采样，当前状态未知。');show('alert',true);if(tab==='home')home();$('tryRates').disabled=true;$('persist').disabled=true;$('run').disabled=true}
- },4000);
- boot(); const updater=()=>{if(!host.isConnected){poll.remove(updater);return}return boot()};poll.add(updater,5);
+ __REFRESH__
  return host;
 }
 });

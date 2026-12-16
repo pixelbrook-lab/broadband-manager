@@ -3,7 +3,7 @@ import json,time,datetime as dt
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'root/usr/lib/uplinkguard'))
-import mirrors as M,core as C
+import mirrors as M,core as C,endpoints as Ep
 def fixtures():
  now=int(time.time())
  devices=[dict(mac='02:00:00:00:01:%02x'%i,name='测试设备 '+str(i),ip='192.0.2.'+str(124+i),tx=int(42e9/i),rx=int(18e9/i),day=int(8e9/i),recent=int(50e6/i),pref={},until=0,warn=False) for i in range(1,9)]
@@ -28,11 +28,12 @@ def fixtures():
   date=str(dt.date(2026,11,1)+dt.timedelta(days=i))
   sent=10**9*(101 if i==17 else 9 if i%3==2 else 1)
   testdays.append(dict(day=date,hours=[sent]+[0]*23,parts=[sent,0,0,0,0,0,0]))
- st.update(computers=[],helper=dict(updated=now-60,count=len(testdays)),last_upload=st['last'][2],sample_ok=True,trial=None,
+ st.update(uploads=list(Ep.UPLOADS.values()),node_times={'up':{'at':now-30,'rows':{k:14.2+i*33 for i,k in enumerate(Ep.UPLOADS)}},'down':{'at':now-30,'rows':{k:18.4+i*2.5 for i,k in enumerate(M.LOOKUP)}}},computers=[],helper=dict(updated=now-60,count=len(testdays)),last_upload=st['last'][2],sample_ok=True,trial=None,
     rateGraph=[[now-i*5,round((9+5*__import__('math').sin(i/6)+i%4)*.1,3),4] for i in range(119,-1,-1)],
     diagnostic={},baselines=[],timezone=800,device_time=now-1,device_span=300,
     diagnosis=dict(title='单站短测 · 等待复核',detail='当前没有额外限速，需在空闲时复测。',state='warn'),
     sqm=dict(algorithm='CAKE',device='pppoe-wan',upload=90000,download=450000))
+ st['last'].extend([dict(kind='small',direction='up',up=val,up_name='昆山杜克大学',profile='normal',state='ok',started=now-1260-i*3780,up_bytes=512*1024) for i,val in enumerate([3.2,8.9,5.6,4.5,7.4,10,6.8,5,5.6,16,2.8,8.4])])
  return st,dict(days=testdays)
 
 

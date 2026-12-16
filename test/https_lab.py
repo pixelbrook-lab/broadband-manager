@@ -20,7 +20,7 @@ def main():
  assert not C.run('ip','route','show','default')
  with tempfile.TemporaryDirectory(dir=home) as tmp:
   t=Path(tmp);public=t/'www';cgi=public/'cgi-bin';cgi.mkdir(parents=True)
-  for f in ['core.py','pcsync.py','shaper.py','service.py','speed.py','mirrors.py','insights.py','queues.py','receive.py']:
+  for f in ['core.py','pcsync.py','shaper.py','service.py','speed.py','mirrors.py','insights.py','queues.py','receive.py','meter.py','trends.py','endpoints.py']:
    data=(home/f).read_text()
    if f=='core.py':data=data.replace("Path('/tmp/uplinkguard')","Path("+repr(str(t))+")").replace("Path('/etc/uplinkguard')","Path("+repr(str(t))+")")
    (t/f).write_text(data)

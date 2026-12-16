@@ -13,6 +13,11 @@ function request(method, body) {
     try { return json(text); } catch(e) { return {ok:false, error:'服务没有返回结果'}; }
 }
 const methods = {
+    meter: { call: function() {
+        let body = readfile('/tmp/uplinkguard/meter.json');
+        if (!body) return {ok:true,data:null};
+        try { return {ok:true,data:json(body)}; } catch(e) {return {ok:false,error:'进度暂未就绪'};}
+    } },
     status: { call: function() {
         let body = readfile('/tmp/uplinkguard/status.json');
         if (!body) return {ok:false,error:'采集器正在启动或已停止'};

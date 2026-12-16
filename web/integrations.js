@@ -9,12 +9,7 @@ function safeAction(fn){return async()=>{try{await fn()}catch(e){notify(msg(e),t
 function noteCell(name,value){return '<div class="row fact"><span>'+esc(name)+'</span><b>'+esc(value)+'</b></div>'}
 const perfName=r=>r.profile==='compare'?'双站对比':r.profile==='micro'?'微量预检':r.kind==='full'?'完整测速':r.kind==='probe'?'线路体检':r.kind==='small'?(dirLabels[r.direction]||'小流量测速'):'测试';
 function renderUpHistory(){
- const valid=records.filter(r=>r.up!=null&&['ok','partial'].includes(r.state)&&!r.changed).slice(0,8);
- if(!valid.length)html('upHistory',blank('尚无有效的上传实测。可以先做一次微量预检。'));
- else{
-  const max=Math.max(.01,...valid.map(t=>t.up));
-  html('upHistory','<div class="measureRows">'+valid.map(r=>'<div class="measureLine"><div><b>'+esc(serverName(r))+'</b><small>'+esc(ts(r.started))+' · '+esc(perfName(r))+'</small></div><span class="track"><i style="width:'+Math.max(.5,r.up*100/max)+'%"></i></span><b>'+esc(r.up)+' Mbps</b></div>').join('')+'</div><p class="small">按时间排列，跨节点或不同规格只供参考。双站主值为最后取得的样本，两站数据见下方明细。</p>');
- }
+ updateHistoryPlot()
  const refs=D.baselines||[];
  text('reference',refs.length?'已确认的健康参考 · '+refs.map(q=>q.key[1]+' '+q.mbps+' Mbps（'+q.count+' 次）').join('，'):'没有健康参考。请等线路正常后，选取相同条件下至少 3 次空闲实测。不会把异常时期的结果自动设为正常值。');
  show('clearRef',!!refs.length);show('moreTests',records.length>=60&&!allRead)

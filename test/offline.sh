@@ -19,7 +19,7 @@ while read -r hash file;do
  [ "$(sha256sum "$p$file"|cut -d' ' -f1)" = "$hash" ] || exit 4
  n=$((n+1))
 done < filelist.txt
-[ "$n" -eq 18 ] || exit 7
+[ "$n" -eq 21 ] || exit 7
 echo "offline fresh installation, $n hashes correct"
 opkg --offline-root "$p" --conf "$p/etc/opkg.conf" remove luci-app-uplinkguard
 [ ! -e "$p/usr/lib/uplinkguard/core.py" ] && [ ! -e "$p/www/luci-static/resources/view/uplinkguard/overview.js" ] || exit 5

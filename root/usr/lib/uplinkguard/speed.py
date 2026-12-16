@@ -4,10 +4,9 @@ import subprocess, shutil, statistics
 from pathlib import Path
 from core import WAN,net_bytes,offset,run,ensure
 import mirrors as M
-UPLOADS={
-    'duke':dict(id='duke',name='昆山杜克大学',host='speedtest.dukekunshan.edu.cn',area='江苏昆山'),
-    'cmhk':dict(id='cmhk',name='中国移动香港',host='speedtest.hk.chinamobile.com',area='香港')
-}
+import endpoints as E
+from endpoints import UPLOADS
+from meter import Meter
 
 def validate_options(kind,profile,upload,second,direction):
     ensure(type(upload)==str and upload in UPLOADS and type(second)==str,'上传站无效')
@@ -67,16 +66,21 @@ def peak(old):
 def secs():return int(time.time())
 class Tests:
     def __init__(self):
-        self.current=None;self.thread=None
+        self.current=None;self.thread=None;self.meter=Meter();self.addresses={}
         self.lock=threading.RLock();self.stop=threading.Event();self.procs=set();self.pause_until={}
     def status(self):
         with self.lock:return dict(self.current) if self.current else None
     def step(self,**kv):
-        with self.lock:self.current.update(kv)
+        with self.lock:
+            self.current.update(kv)
+            if 'phase' in kv:self.meter.phase(kv['phase'])
+            self.meter.metrics(kv)
     def cancelled(self):
         if self.stop.is_set():raise InterruptedError('已停止测速')
     def exec(self,args,timeout=20,data=None):
         self.cancelled()
+        if args[0]=='curl' and self.current and self.current.get('kind')=='small':
+            return self.meter.transfer(self,args,timeout,data)
         with self.lock:
             self.cancelled()
             proc=subprocess.Popen(args,stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
@@ -99,11 +103,11 @@ class Tests:
                 except OSError:pass
     def start(self,kind,limits,node=0,calibration=False,mirror='auto',direction='both',profile='normal',upload='duke',second='',context=None):
         ensure(not self.current,'已有测速任务')
-        ensure(kind in ('probe','small','full'),'未知测速类型')
+        ensure(kind in ('probe','small','full','latency'),'未知测速类型')
         ensure(node in (0,30852),'无效测速节点')
         if kind=='small':M.validate(mirror,direction)
         validate_options(kind,profile,upload,second,direction)
-        self.stop.clear()
+        self.stop.clear();self.meter=Meter();self.addresses={}
         self.current=dict(kind=kind,started=secs(),state='running',phase='准备',limits=limits,calibration=calibration,node=node)
         self.current.update(context or {})
         self.current['profile']=profile
@@ -123,7 +127,8 @@ class Tests:
         ensure(type(key)==str and key in UPLOADS,'未知上传站')
         node=UPLOADS[key]
         # Public, purpose-built HTTPS upload services only. Never POST to a download mirror.
-        host=node['host'];ip=M.resolve(host)
+        host=node['host'];ip=self.addresses.get(key) or E.resolve_upload(key)
+        self.addresses[key]=ip
         ensure(type(n)==int and 0<n<=7*M.MIB,'上传载荷不正确')
         cmd=['curl','-q','--noproxy','*','-sS','-4','--interface',WAN,'--http1.1',
              '--connect-timeout','5','--max-time','20','--proto','=https','--max-filesize','2048',
@@ -164,6 +169,7 @@ class Tests:
             except InterruptedError:raise
             except (ValueError,OSError) as e:item.update(error=str(e)[:100] if isinstance(e,ValueError) else '上传连接异常')
             results.append(item);self.step(samples=list(results))
+            if item.get('up') is not None:self.meter.metrics({'up':item['up']})
         hits=[v for v in results if 'up' in v]
         if hits:
             # The headline is the last received sample, never the sum or mean of independent measurements.
@@ -234,6 +240,7 @@ class Tests:
                 self.step(phase='对照网关和公网的大小包')
                 result=probes();self.step(**result)
                 state='ok' if any(z['received'] for z in result['probes']) else 'failed'
+            elif kind=='latency':state=E.measure(self,self.current['scope'])
             elif kind=='small':state=self.limited()
             else:state=self.full(node)
             self.cancelled()
@@ -244,6 +251,6 @@ class Tests:
             end=net_bytes();b=tcp()
             tx,rx=offset(end,begin)
             if begin and end and begin[2]!=end[2]:state='failed';self.step(detail='测试期间宽带重连，请重新测量')
-            self.step(state=state,ended=secs(),wan_tx=tx,wan_rx=rx,
+            self.step(state=state,ended=secs(),wan_tx=tx,wan_rx=rx,trace=self.meter.result(),
                       retrans=max(0,b.get('RetransSegs',0)-stat.get('RetransSegs',0)),phase='已结束')
 

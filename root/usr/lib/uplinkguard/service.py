@@ -5,6 +5,7 @@ import core as C
 from core import DATA,RUN,WAN,ensure,save,load,run
 import shaper as S
 import speed as SPEED
+import trends
 import mirrors as M
 import insights as I, pcsync as PC, queues as Q
 SOCK=RUN/'control.sock'
@@ -84,6 +85,7 @@ class Daemon:
         self.running=SPEED.Tests()
         self.previous=self.db.tests()
         self.latest=self.db.latest_upload()
+        self.latency=C.load(RUN/'latency.json',{});self.meter_at=0
         self.trial=Q.Trial()
         self.sqm={}
         self.pc=PC.Registry(DATA)
@@ -147,6 +149,7 @@ class Daemon:
         self.connected=bool(net)
         self.sample_ok=bool(net and self.recentRates and gap<20 and not msg)
         if not self.connected and self.running.current:self.running.cancel()
+        if self.sample_ok:self.db.peak(ts,self.rate[0])
         if self.recentRates and ts==self.recentRates[-1][0]:self.recentRates.pop()
         self.recentRates.append([ts,*(self.rate if self.sample_ok else (None,None))])
         self.topCPU=SPEED.peak(self.prevCPU);self.prevCPU=SPEED.cpu()
@@ -237,11 +240,11 @@ class Daemon:
             target=self.selected,targetName=self.tags(self.selected),until=self.policy.since+self.cfg['cooldown']*60 if self.policy.since else 0,
             restoreBelow=round(C.exit_line(self.cfg,stage),2),problem=self.cfgerror or self.error,deviceError=self.host.error,
             graph=self.db.graph(ts),devices=rows,months=self.monthList,daily=self.history_cache,events=self.db.logs()[:20],
-            mirrors=list(M.LOOKUP.values()),testing=self.running.status(),calibrating=self.calib,last=self.previous[:3],helper=C.load(DATA/'pc-info.json',{}),
+            node_times=self.latency,mirrors=list(M.LOOKUP.values()),testing=self.running.status(),calibrating=self.calib,last=self.previous[:3],helper=C.load(DATA/'pc-info.json',{}),
             watchdog=bool(0<=time.monotonic()-load(RUN/'watch',-100)<22))
         recent=[r[1] for r in self.recentRates if ts-60<r[0]<=ts and r[1] is not None]
         busy=bool(len(recent)>=6 and sum(recent)/len(recent)>max(1,(self.hard.get('upload') or 0)*.00012))
-        report.update(sqm=self.sqm,trial=self.trial.info(),last_upload=self.latest,computers=self.pc.list(),
+        report.update(last_test_time=self.lastTest,sqm=self.sqm,trial=self.trial.info(),last_upload=self.latest,computers=self.pc.list(),
                       uploads=list(SPEED.UPLOADS.values()),baselines=self.baselines,
                       sample_ok=self.sample_ok,busy_line=busy,device_time=self.lasthost,
                       timezone=int(time.strftime('%z',time.localtime(ts)) or '+0800'),
@@ -255,6 +258,13 @@ class Daemon:
                 self.calib=False;self.restore();self.hard=hardware()
                 self.log('校准','校准结束，已恢复原有下载带宽')
             self.lastTest=done['ended']
+            if done['kind']=='latency':
+                if done.get('state')!='cancelled':
+                    self.latency[done['scope']]=dict(at=done['ended'],rows=done.get('node_times',{}))
+                    save(RUN/'latency.json',self.latency)
+                self.log('延迟','手动节点延迟检查结束，只建立 TCP 连接')
+                self.nxt=0
+                return
             self.db.append_test(done);self.previous=self.db.tests()
             if I.valid(done):self.latest=done
             self.log('测速',{'probe':'线路体检','small':'小流量测速','full':'完整测速'}[done['kind']]+
@@ -279,6 +289,7 @@ class Daemon:
                 return [json.loads(r[0]) for r in self.db.db.execute('select body from tests where ts<? order by ts desc limit ?',(before,limit))]
             if tab=='pc':return self.pc.ledger(x.get('id'))
             if tab=='hourly':return I.hourly_model(self.db,ts)
+            if tab=='trend':return trends.series(self.db,ts,x.get('span',86400))
             if tab=='minutes':return I.minutes(self.db,ts,x.get('minutes',60))
             if tab=='protocols':
                 v=x.get('period') or None
@@ -343,7 +354,7 @@ class Daemon:
             ensure(not self.running.current,'已有测速任务')
             ensure(ts-self.lastTest>=15,'两次测试请间隔至少 15 秒')
             ensure(self.connected,'当前未拨号')
-            ensure(mode in ['probe','small','full'],'无此测速模式')
+            ensure(mode in ['probe','small','full','latency'],'无此测速模式')
             node=x.get('node',0)
             ensure(type(node)==int and node in (0,30852),'节点无效')
             mirror=x.get('mirror','auto');direction=x.get('direction','both')
@@ -352,8 +363,10 @@ class Daemon:
             if mode!='probe':ensure(x.get('confirm') is True,'请先确认流量消耗')
             profile=x.get('profile','normal');upload=x.get('upload','duke');second=x.get('second','')
             SPEED.validate_options(mode,profile,upload,second,direction)
-            if upload!='duke' or second:
-                ensure(x.get('confirm_region') is True,'请确认所选上传站包含香港路径')
+            scope=x.get('scope','down')
+            if mode=='latency':ensure(scope in ('down','up'),'延迟目标无效')
+            if upload!='duke' or second or (mode=='latency' and scope=='up'):
+                ensure(x.get('confirm_region') is True,'跨区节点需要明确确认')
             if cal:
                 ensure(mode=='full' and x.get('confirm_calibration') is True,'校准需要明确确认')
                 ensure(not self.policy.stage and not self.error and not self.cfgerror,'保护期间不能校准')
@@ -368,7 +381,7 @@ class Daemon:
             quiet=len(samples)>=6 and sum(samples)/len(samples)<=max(1,(self.hard.get('upload') or 0)*.00005)
             try:
                 self.running.start(mode,hardware(),node,cal,mirror,direction,profile,upload,second,
-                    {'stage':self.policy.stage,'quiet':quiet,'plan_up':self.cfg['plan_up']})
+                    {'stage':self.policy.stage,'quiet':quiet,'plan_up':self.cfg['plan_up'],'scope':scope if mode=='latency' else ''})
             except Exception:
                 if self.calib:self.calib=False;self.restore()
                 raise
@@ -414,12 +427,21 @@ class Daemon:
             self.persistence(int(time.time()))
             self.log('服务','已退出并撤销临时限速')
         finally:
+            (RUN/'meter.json').unlink(missing_ok=True)
             self.db.db.close();(RUN/'heart').unlink(missing_ok=True);(RUN/'status.json').unlink(missing_ok=True)
     def serve(self):
         with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as s:
             SOCK.unlink(missing_ok=True);s.bind(str(SOCK));s.listen(6);s.settimeout(.6)
             while not stopping:
                 self.finish()
+                active=self.running.status()
+                now=time.monotonic()
+                if active and now-self.meter_at>=.32:
+                    save(RUN/'meter.json',self.running.meter.public(active))
+                    self.meter_at=now
+                elif not active and self.meter_at:
+                    (RUN/'meter.json').unlink(missing_ok=True);self.meter_at=0
+                s.settimeout(.2 if active else .6)
                 if time.monotonic()>=self.nxt:self.tick()
                 try:c,_=s.accept()
                 except socket.timeout:continue
