@@ -32,6 +32,6 @@ if($LASTEXITCODE -ne 0){throw '助手编译失败'}
 Sign-BroadbandArtifact $client
 & $Iscc /Qp "$PSScriptRoot\Setup.iss"
 if($LASTEXITCODE -ne 0){throw '安装程序构建失败'}
-$setup=Join-Path $dist 'BroadbandManager-Sync-2.0.0-Windows-x64.exe'
+$setup=Join-Path $dist 'BroadbandManager-Sync-2.0.1-Windows-x64.exe'
 Sign-BroadbandArtifact $setup
 Get-FileHash -Algorithm SHA256 -LiteralPath $client,$setup | Select-Object Hash,Path

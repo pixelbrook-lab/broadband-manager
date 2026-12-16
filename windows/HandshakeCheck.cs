@@ -13,7 +13,6 @@ using System.Collections.Generic;
 namespace BroadbandManager {
  internal static class HandshakeCheck {
   internal static void Run(){
-   ServicePointManager.SecurityProtocol=SecurityProtocolType.SystemDefault;
    IPAddress local=null;
    foreach(var card in NetworkInterface.GetAllNetworkInterfaces()){
     if(card.OperationalStatus!=OperationalStatus.Up)continue;
@@ -63,7 +62,8 @@ namespace BroadbandManager {
         }catch(Exception ex){Console.WriteLine("TLS fixture peer status: "+ex.GetType().Name);if(matching)throw;}
        },TaskCreationOptions.LongRunning);
        bool result=false; Exception failure=null;
-       try{result=Channel.Post(profile,local.ToString(),"status",null);}catch(WebException ex){if(matching)failure=ex;}
+       try{result=Channel.Post(profile,local.ToString(),"status",null);}catch(LinkProblem ex){if(matching||ex.Message!=Channel.PinMismatch)failure=ex;}
+       catch(WebException ex){failure=ex;}
        if(failure!=null){server.Stop();serve.Wait(8000);throw failure;}
        if(!serve.Wait(10000)||result!=matching||received!=matching)throw new Exception("TLS test failed");
       }finally{server.Stop();}

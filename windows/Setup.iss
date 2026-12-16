@@ -1,5 +1,5 @@
 ﻿#define AppName "宽带管家同步助手"
-#define AppVersion "2.0.0"
+#define AppVersion "2.0.1"
 [Setup]
 AppId={{7AC46AD5-0FC1-4C6F-B3D1-D24728702A1B}
 AppName={#AppName}

@@ -16,12 +16,15 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Globalization;
 using System.Net.Security;
+// csc.exe is invoked directly. The startup SKU in .config selects the runtime
+// but does not generate the target metadata that controls .NET networking defaults.
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName=".NET Framework 4.8")]
 [assembly: AssemblyTitle("宽带管家 · 电脑用量同步")]
 [assembly: AssemblyDescription("经用户配对，将 Windows 分类发送量同步到家庭网关")]
 [assembly: AssemblyProduct("宽带管家同步助手")]
 [assembly: AssemblyCompany("pixelbrook-lab")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
+[assembly: AssemblyFileVersion("2.0.1.0")]
 [assembly: ComVisible(false)]
 namespace BroadbandManager {
  internal static class State {
@@ -63,7 +66,9 @@ namespace BroadbandManager {
       p.success=DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture);
      }else{p.outcome="路由器暂未接收";rc=4;}
     }
-   }catch(UnauthorizedAccessException){p.outcome="配对失效，请重新配对";rc=5;}
+   }catch(RouterRejectedException){p.outcome="配对失效，请重新配对";rc=5;}
+    catch(LinkProblem x){p.outcome=x.Message;rc=2;}
+    catch(WebException x){using(var http=x.Response as HttpWebResponse){p.outcome=Channel.Describe(x,http==null?0:(int)http.StatusCode);rc=4;}}
     catch(Exception){p.outcome="暂时不可用，稍后自动重试";rc=4;}
    if(!stop.WaitOne(0))State.Save(p);
    return rc;
@@ -108,6 +113,13 @@ namespace BroadbandManager {
      }
     }finally{mutex.ReleaseMutex();}
    }
+  }
+  internal static void Register(Profile p,Profile prior){
+   if(Channel.Find(p,Ledger.Preferred(),"pair")==null)throw new LinkProblem(Channel.NoGateway);
+   p.pending=null;
+   if(!Stop()){Leave(p);throw new IOException();}
+   try{State.Save(p);}catch{Leave(p);throw;}
+   if(prior!=null&&prior.id!=p.id)Leave(prior);
   }
   internal static void Begin(){
    Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--background"){UseShellExecute=false});
@@ -158,18 +170,15 @@ namespace BroadbandManager {
    outcome.Text="正在核对当前网关和 HTTPS 证书…";
    try{
     await Task.Run(()=>{
-     if(Channel.Find(p,Ledger.Preferred(),"pair")==null)throw new WebException();
-     p.pending=null;
-     if(!Client.Stop())throw new IOException();
-     try{State.Save(p);}catch{Client.Leave(p);throw;}
-     if(prior!=null&&prior.id!=p.id)Client.Leave(prior);
+     Client.Register(p,prior);
      Client.Begin();
     });
     connecting=false;
     MessageBox.Show(this,"配对成功。日常同步不显示窗口，在路由器页面查看结果。","宽带管家",MessageBoxButtons.OK,MessageBoxIcon.Information);
     Close();
-   }catch(UnauthorizedAccessException){outcome.Text="配对码无效或已过期，请重新生成。";}
-    catch(WebException){outcome.Text="未找到匹配的局域网网关或证书不符。连接目标路由器的网络后再试。";}
+   }catch(RouterRejectedException){outcome.Text="路由器拒绝了配对请求。请在同一台路由器上生成新码，5 分钟内重试。";}
+    catch(LinkProblem x){outcome.Text=x.Message;}
+    catch(UnauthorizedAccessException){outcome.Text="Windows 未允许写入当前用户的配对设置。请检查本地应用目录权限。";}
     catch(Exception){outcome.Text="配对未完成。检查网络或 Windows 用量支持，再生成新码。";}
    finally{connecting=false;pair.Enabled=true;week.Enabled=true;agree.Enabled=true;}
   }
@@ -179,7 +188,6 @@ namespace BroadbandManager {
   static int Main(string[] args){
    try{
     string mode=args.Length==1?args[0]:"";
-    ServicePointManager.SecurityProtocol=SecurityProtocolType.SystemDefault;
     if(mode=="--stop")return Client.Stop()?0:1;
     if(mode=="--uninstall"){
      if(!Client.Stop())return 1;

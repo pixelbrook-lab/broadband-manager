@@ -12,6 +12,16 @@ namespace BroadbandManager {
  public static class Checks {
   static void Require(bool ok,string what){if(!ok)throw new InvalidDataException(what);}
   [STAThread]public static int Main(string[] args){
+   Require(AppDomain.CurrentDomain.SetupInformation.TargetFrameworkName==".NETFramework,Version=v4.8","missing .NET 4.8 target");
+   Require(ServicePointManager.SecurityProtocol==SecurityProtocolType.SystemDefault,"Windows TLS defaults required");
+   bool legacy;
+   Require(!AppContext.TryGetSwitch("Switch.System.Net.DontEnableSystemDefaultTlsVersions",out legacy)||!legacy,"TLS defaults disabled");
+   var protocolFailure=new WebException("fixture",new ArgumentException(),WebExceptionStatus.ReceiveFailure,null);
+   Require(Channel.Describe(protocolFailure,0).Contains("TLS"),"TLS failure reported as gateway");
+   Require(Channel.Describe(protocolFailure,429).Contains("频繁"),"busy");
+   Require(Channel.Describe(protocolFailure,404).Contains("接口"),"missing CGI");
+   Require(Channel.Describe(new WebException("fixture",WebExceptionStatus.Timeout),0).Contains("超时"),"timeout");
+   Console.WriteLine("PASS target framework, per-app TLS and network failure categories");
    string fake="BM2:192.168.42.1:8443:"+new string('f',64)+":"+new string('d',24)+":"+new string('a',64);
    var p=Channel.ParseCode(fake,false);
    Require(p.from==Ledger.DateKey(DateTime.Today)&&p.port==8443,"date or port");
@@ -27,6 +37,7 @@ namespace BroadbandManager {
    var msg=Channel.Body(p,"push",new System.Collections.Generic.List<Daily>{d});
    Require(msg.Count==4&&!msg.ContainsKey("pending")&&!msg.ContainsKey("address")&&!msg.ContainsKey("proof"),"scope");
    Console.WriteLine("PASS format, 7 classes, historic opt in, numeric ledger, network constraints");
+   if(args.Length==1&&args[0]=="--tls-only")HandshakeCheck.Run();
    if(args.Length==1&&args[0]=="--disposable-guest"){
     Require(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true"||Environment.UserName=="WDAGUtilityAccount","disposable environment required");
     Require(!File.Exists(State.FileName),"refuse existing state");
