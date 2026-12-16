@@ -1,0 +1,44 @@
+name: Manual Windows acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      asset:
+        description: Numeric ID of the private release draft asset
+        required: true
+      sha:
+        description: Expected SHA256 of the setup program
+        required: true
+      client:
+        description: Expected SHA256 of the installed program
+        required: true
+jobs:
+  accept:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read the selected private draft asset
+        shell: pwsh
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET: ${{ inputs.asset }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          if($env:ASSET -notmatch '^\d+$' -or $env:SHA -notmatch '^[0-9a-f]{64}$'){throw 'bad inputs'}
+          $url="$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/releases/assets/$env:ASSET"
+          $out=Join-Path $env:RUNNER_TEMP 'BroadbandManager-Setup.exe'
+          Invoke-WebRequest -Uri $url -Headers @{Authorization="Bearer $env:TOKEN";Accept='application/octet-stream'} -OutFile $out
+          if((Get-FileHash -LiteralPath $out).Hash -ne $env:SHA){throw 'hash mismatch'}
+      - name: Verify the exact installer and test fake data in the disposable VM
+        shell: pwsh
+        env:
+          SHA: ${{ inputs.sha }}
+          CLIENT: ${{ inputs.client }}
+        run: |
+          ./test/WindowsAcceptance.ps1 -Setup (Join-Path $env:RUNNER_TEMP 'BroadbandManager-Setup.exe') -InstallerSha $env:SHA -ClientSha $env:CLIENT
+
